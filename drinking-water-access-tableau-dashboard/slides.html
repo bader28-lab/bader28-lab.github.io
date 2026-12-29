@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>DWFA : support de soutenance</title>
+
+<!-- Polices : Public Sans (lisible, pensée pour l'accessibilité) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet" />
+
+<style>
+/* ===========================================
+   THEME : charte du dashboard DWFA
+   Modifier ces couleurs change tout le support
+   =========================================== */
+:root {
+    --navy: #1F4E79;
+    --ink: #14263B;
+    --text: #3F5063;
+    --muted: #5B6B7D;
+    --sky: #9DC3E6;
+    --bg: #E6EFF8;
+    --paper: #FBFCFE;
+    --line: #D3DBE5;
+    --logo-blue: #22A3E8;
+
+    --font: 'Public Sans', 'Helvetica Neue', sans-serif;
+    --big-num: clamp(1.6rem, 4vw, 3.4rem);
+    --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+    --duration-normal: 0.6s;
+}
+
+/* ===========================================
+   BASE
+   =========================================== */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+/* ===========================================
+   VIEWPORT FITTING: MANDATORY BASE STYLES
+   Include this ENTIRE file in every presentation.
+   These styles ensure slides fit exactly in the viewport.
+   =========================================== */
+
+/* 1. Lock html/body to viewport */
+html, body {
+    height: 100%;
+    overflow-x: hidden;
+}
+
+html {
+    scroll-snap-type: y mandatory;
+    scroll-behavior: smooth;
+}
+
+/* 2. Each slide = exact viewport height */
+.slide {
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh; /* Dynamic viewport height for mobile browsers */
+    overflow: hidden; /* CRITICAL: Prevent ANY overflow */
+    scroll-snap-align: start;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+}
+
+/* 3. Content container with flex for centering */
+.slide-content {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-height: 100%;
+    overflow: hidden; /* Double-protection against overflow */
+    padding: var(--slide-padding);
+}
+
+/* 4. ALL typography uses clamp() for responsive scaling */
+:root {
+    /* Titles scale from mobile to desktop */
+    --title-size: clamp(1.5rem, 5vw, 4rem);
+    --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+    --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+
+    /* Body text */
+    --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+    --small-size: clamp(0.65rem, 1vw, 0.875rem);
+
+    /* Spacing scales with viewport */
+    --slide-padding: clamp(1rem, 4vw, 4rem);
+    --content-gap: clamp(0.5rem, 2vw, 2rem);
+    --element-gap: clamp(0.25rem, 1vw, 1rem);
+}
+
+/* 5. Cards/containers use viewport-relative max sizes */
+.card, .container, .content-box {
+    max-width: min(90vw, 1000px);
+    max-height: min(80vh, 700px);
+}
+
+/* 6. Lists auto-scale with viewport */
+.feature-list, .bullet-list {
+    gap: clamp(0.4rem, 1vh, 1rem);
+}
+
+.feature-list li, .bullet-list li {
+    font-size: var(--body-size);
+    line-height: 1.4;
+}
+
+/* 7. Grids adapt to available space */
+.grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+    gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+/* 8. Images constrained to viewport */
+img, .image-container {
+    max-width: 100%;
+    max-height: min(50vh, 400px);
+    object-fit: contain;
+}
+
+/* ===========================================
+   RESPONSIVE BREAKPOINTS
+   Aggressive scaling for smaller viewports
+   =========================================== */
+
+/* Short viewports (< 700px height) */
+@media (max-height: 700px) {
+    :root {
+        --slide-padding: clamp(0.75rem, 3vw, 2rem);
+        --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+        --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+        --h2-size: clamp(1rem, 3vw, 1.75rem);
+    }
+}
+
+/* Very short viewports (< 600px height) */
+@media (max-height: 600px) {
+    :root {
+        --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+        --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+        --title-size: clamp(1.1rem, 4vw, 2rem);
+        --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+    }
+
+    /* Hide non-essential elements */
+    .nav-dots, .keyboard-hint, .decorative {
+        display: none;
+    }
+}
+
+/* Extremely short (landscape phones, < 500px height) */
+@media (max-height: 500px) {
+    :root {
+        --slide-padding: clamp(0.4rem, 2vw, 1rem);
+        --title-size: clamp(1rem, 3.5vw, 1.5rem);
+        --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+        --body-size: clamp(0.65rem, 1vw, 0.85rem);
+    }
+}
+
+/* Narrow viewports (< 600px width) */
+@media (max-width: 600px) {
+    :root {
+        --title-size: clamp(1.25rem, 7vw, 2.5rem);
+    }
+
+    /* Stack grids vertically */
+    .grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* ===========================================
+   REDUCED MOTION
+   Respect user preferences
+   =========================================== */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.2s !important;
+    }
+
+    html {
+        scroll-behavior: auto;
+    }
+}
+
+/* ===========================================
+   TYPOGRAPHIE
+   =========================================== */
+body {
+    font-family: var(--font);
+    color: var(--text);
+    background: var(--paper);
+    font-feature-settings: "tnum" 1; /* chiffres alignés */
+}
+h1 { font-size: var(--title-size); font-weight: 800; color: var(--ink); line-height: 1.08; letter-spacing: -0.01em; }
+h2 { font-size: var(--h2-size); font-weight: 700; color: var(--ink); line-height: 1.12; letter-spacing: -0.005em; max-width: 30ch; }
+h3 { font-size: var(--h3-size); font-weight: 700; color: var(--navy); line-height: 1.2; }
+p, li, td, th { font-size: var(--body-size); line-height: 1.45; }
+.small { font-size: var(--small-size); color: var(--muted); }
+strong, b { color: var(--ink); font-weight: 700; }
+
+/* Surtitre : numéro de section + nom */
+.eyebrow {
+    font-size: var(--small-size);
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--navy);
+    display: flex;
+    align-items: center;
+    gap: 0.8em;
+}
+.eyebrow .num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.4em;
+    height: 2.4em;
+    border-radius: 50%;
+    background: var(--navy);
+    color: var(--paper);
+    letter-spacing: 0;
+}
+
+/* ===========================================
+   FONDS DES SLIDES
+   paper (blanc cassé), tint (bleu pâle), navy
+   =========================================== */
+.slide { background: var(--paper); }
+.slide.tint { background: var(--bg); }
+.slide.navy { background: var(--navy); color: #D6E4F2; }
+.slide.navy h1, .slide.navy h2 { color: #F4F8FC; }
+.slide.navy .eyebrow { color: var(--sky); }
+.slide.navy strong, .slide.navy b { color: #FFFFFF; }
+
+/* Motif « niveau de l'eau » : vagues SVG en bas des slides navy */
+.waves {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    height: clamp(60px, 18vh, 200px);
+    pointer-events: none;
+}
+.waves svg { width: 100%; height: 100%; display: block; }
+.waves path:nth-child(1) { fill: rgba(157, 195, 230, 0.10); animation: drift 14s ease-in-out infinite alternate; }
+.waves path:nth-child(2) { fill: rgba(157, 195, 230, 0.16); animation: drift 10s ease-in-out infinite alternate-reverse; }
+.waves path:nth-child(3) { fill: rgba(34, 163, 232, 0.18); animation: drift 18s ease-in-out infinite alternate; }
+@keyframes drift { from { transform: translateX(0); } to { transform: translateX(-4%); } }
+
+/* Filet d'eau discret à gauche des slides de contenu */
+.slide.content::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: clamp(4px, 0.5vw, 8px);
+    background: linear-gradient(180deg, var(--sky), var(--navy));
+}
+
+/* ===========================================
+   PIED DE SLIDE : source + numéro
+   =========================================== */
+.slide-footer {
+    position: absolute;
+    left: var(--slide-padding);
+    right: var(--slide-padding);
+    bottom: clamp(0.4rem, 2vh, 1.4rem);
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--small-size);
+    color: var(--muted);
+}
+.slide.navy .slide-footer { color: #BFD3E8; }
+.slide-content { padding-bottom: calc(var(--slide-padding) + 1.5rem); gap: var(--content-gap); }
+
+/* ===========================================
+   COMPOSANTS
+   =========================================== */
+
+/* Cartes */
+.cards { display: grid; gap: clamp(0.5rem, 1.5vw, 1.5rem); width: 100%; }
+.c2 { grid-template-columns: repeat(2, 1fr); }
+.c3 { grid-template-columns: repeat(3, 1fr); }
+.c4 { grid-template-columns: repeat(4, 1fr); }
+.card {
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 12px;
+    padding: clamp(0.6rem, 1.6vw, 1.6rem);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(0.25rem, 0.8vh, 0.7rem);
+    max-width: none;
+}
+.card .k {
+    font-size: var(--small-size);
+    font-weight: 700;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+.card.accent { border-color: var(--navy); border-top-width: clamp(4px, 0.6vh, 8px); }
+
+/* Bandeau avec filet marine */
+.bar {
+    border-left: clamp(4px, 0.5vw, 8px) solid var(--navy);
+    padding: clamp(0.3rem, 1vh, 0.8rem) 0 clamp(0.3rem, 1vh, 0.8rem) clamp(0.6rem, 1.5vw, 1.5rem);
+    max-width: 75ch;
+}
+.lead { font-size: clamp(0.9rem, 1.9vw, 1.45rem); line-height: 1.4; color: var(--text); max-width: 60ch; }
+.slide.navy .lead { color: #D6E4F2; }
+
+/* Deux colonnes */
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 3vw, 3rem); align-items: center; width: 100%; }
+.cols.wide-left { grid-template-columns: 1.15fr 1fr; }
+
+/* Tableau de données */
+table.data { border-collapse: collapse; width: 100%; }
+table.data th {
+    text-align: left;
+    font-size: var(--small-size);
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: clamp(0.2rem, 0.8vh, 0.6rem) clamp(0.3rem, 0.8vw, 0.8rem);
+    border-bottom: 2px solid var(--navy);
+}
+table.data td {
+    padding: clamp(0.2rem, 0.9vh, 0.7rem) clamp(0.3rem, 0.8vw, 0.8rem);
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+}
+table.data td.n { text-align: right; font-weight: 700; color: var(--ink); white-space: nowrap; }
+table.data tr.hl td { background: rgba(31, 78, 121, 0.07); }
+
+/* Listes à puces carrées bleues */
+ul.bullet-list { list-style: none; display: flex; flex-direction: column; }
+ul.bullet-list li { padding-left: 1.3em; position: relative; }
+ul.bullet-list li::before {
+    content: "";
+    position: absolute;
+    left: 0; top: 0.5em;
+    width: 0.55em; height: 0.55em;
+    border-radius: 2px;
+    background: var(--navy);
+}
+
+/* Captures : cadre qui affiche l'image si elle existe dans assets/, sinon un emplacement */
+figure.shot { display: flex; flex-direction: column; gap: 0.5rem; width: 100%; }
+figure.shot .frame {
+    border: 3px dashed var(--sky);
+    border-radius: 12px;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 1rem;
+    height: min(46vh, 420px);
+    color: var(--muted);
+    font-size: var(--small-size);
+}
+figure.shot .frame code { display: block; margin-top: 0.4em; color: var(--navy); font-weight: 600; }
+figure.shot.loaded .frame { display: none; }
+figure.shot img {
+    max-height: min(46vh, 420px);
+    width: auto;
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(20, 38, 59, 0.14);
+    background: #fff;
+}
+figure.shot figcaption { font-size: var(--small-size); color: var(--muted); text-align: center; }
+.cols-shots figure.shot .frame, .cols-shots figure.shot img { height: auto; max-height: min(38vh, 360px); }
+.cols-shots figure.shot .frame { height: min(38vh, 360px); }
+
+/* Image de preuve (capture CHK) */
+.proof img {
+    max-height: min(42vh, 380px);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    box-shadow: 0 8px 28px rgba(20, 38, 59, 0.12);
+    background: #fff;
+}
+.proof figcaption { font-size: var(--small-size); color: var(--muted); margin-top: 0.5rem; }
+
+/* Parcours de démo : étapes reliées */
+.route { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(0.3rem, 1vw, 0.9rem); }
+.chip {
+    font-size: clamp(0.8rem, 1.6vw, 1.3rem);
+    font-weight: 700;
+    padding: clamp(0.35rem, 1vh, 0.75rem) clamp(0.7rem, 1.5vw, 1.3rem);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 2px solid rgba(157, 195, 230, 0.55);
+    color: #F4F8FC;
+}
+.chip.final { background: var(--paper); color: var(--navy); border-color: var(--paper); }
+.arrow { color: var(--sky); font-size: clamp(0.8rem, 1.6vw, 1.3rem); }
+.filters { display: flex; flex-wrap: wrap; gap: clamp(0.3rem, 0.8vw, 0.7rem); align-items: center; }
+.filters .tag {
+    font-size: var(--small-size);
+    font-weight: 700;
+    padding: 0.35em 0.8em;
+    border-radius: 6px;
+    background: var(--sky);
+    color: var(--ink);
+}
+
+/* Mini graphique en barres (slide recommandation) */
+.bars { display: flex; flex-direction: column; gap: clamp(0.35rem, 1.2vh, 0.9rem); width: 100%; }
+.bars .row { display: grid; grid-template-columns: 7.5em 1fr 3.2em; align-items: center; gap: 0.7em; }
+.bars .name { font-size: var(--body-size); font-weight: 600; color: var(--ink); text-align: right; }
+.bars .track { height: clamp(14px, 3.2vh, 32px); background: transparent; }
+.bars .fill {
+    height: 100%;
+    width: 0;
+    border-radius: 0 6px 6px 0;
+    background: var(--sky);
+    transition: width 1s var(--ease-out-expo);
+}
+.bars .row.top .fill { background: var(--navy); }
+.bars .row.alt .fill { background: #4F81B0; }
+.bars .val { font-size: var(--body-size); font-weight: 700; color: var(--ink); }
+.slide.visible .bars .fill { width: var(--w); }
+.bars .row:nth-child(2) .fill { transition-delay: 0.1s; }
+.bars .row:nth-child(3) .fill { transition-delay: 0.2s; }
+.bars .row:nth-child(4) .fill { transition-delay: 0.3s; }
+.bars .row:nth-child(5) .fill { transition-delay: 0.4s; }
+
+/* Grand chiffre */
+.big { font-size: var(--big-num); font-weight: 800; color: var(--navy); line-height: 1; }
+
+/* Logo */
+.logo { max-height: min(16vh, 140px); width: auto; border-radius: 12px; }
+
+/* ===========================================
+   ANIMATIONS : apparition en cascade
+   Déclenchées par la classe .visible (ajoutée par le JS)
+   =========================================== */
+.reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity var(--duration-normal) var(--ease-out-expo),
+                transform var(--duration-normal) var(--ease-out-expo);
+}
+.slide.visible .reveal { opacity: 1; transform: translateY(0); }
+.slide.visible .reveal:nth-child(1) { transition-delay: 0.05s; }
+.slide.visible .reveal:nth-child(2) { transition-delay: 0.15s; }
+.slide.visible .reveal:nth-child(3) { transition-delay: 0.25s; }
+.slide.visible .reveal:nth-child(4) { transition-delay: 0.35s; }
+.slide.visible .reveal:nth-child(5) { transition-delay: 0.45s; }
+.cards .card.reveal:nth-child(2) { transition-delay: 0.3s; }
+.cards .card.reveal:nth-child(3) { transition-delay: 0.42s; }
+.cards .card.reveal:nth-child(4) { transition-delay: 0.54s; }
+
+/* ===========================================
+   NAVIGATION : barre de progression + points
+   =========================================== */
+.progress-bar {
+    position: fixed;
+    top: 0; left: 0;
+    height: 4px;
+    width: 0;
+    background: linear-gradient(90deg, var(--sky), var(--logo-blue));
+    z-index: 100;
+    transition: width 0.3s ease;
+}
+.nav-dots {
+    position: fixed;
+    right: clamp(0.4rem, 1.2vw, 1.2rem);
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 0.55rem;
+    z-index: 100;
+}
+.nav-dots button {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    border: 2px solid var(--muted);
+    background: transparent;
+    cursor: pointer;
+    padding: 0;
+}
+.nav-dots button.active { background: var(--navy); border-color: var(--navy); transform: scale(1.25); }
+
+/* ===========================================
+   NOTES ORATEUR : touche N
+   =========================================== */
+aside.notes { display: none; }
+#notes-panel {
+    position: fixed;
+    left: 50%;
+    bottom: 1rem;
+    transform: translateX(-50%);
+    width: min(92vw, 1100px);
+    max-height: 32vh;
+    overflow: auto;
+    background: rgba(20, 38, 59, 0.96);
+    color: #F4F8FC;
+    border-radius: 12px;
+    padding: 1rem 1.3rem;
+    font-size: clamp(0.8rem, 1.2vw, 1rem);
+    line-height: 1.5;
+    z-index: 200;
+    display: none;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+}
+#notes-panel b { color: var(--sky); }
+body.show-notes #notes-panel { display: block; }
+.keyboard-hint {
+    position: fixed;
+    left: 50%;
+    bottom: 0.4rem;
+    transform: translateX(-50%);
+    font-size: 0.7rem;
+    color: var(--muted);
+    opacity: 0.8;
+    z-index: 50;
+    transition: opacity 1s;
+}
+.keyboard-hint.hide { opacity: 0; }
+
+/* ===========================================
+   ÉDITION DANS LE NAVIGATEUR (touche E)
+   Visibilité du bouton pilotée par JS uniquement
+   =========================================== */
+.edit-hotzone { position: fixed; top: 0; left: 0; width: 80px; height: 80px; z-index: 10000; cursor: pointer; }
+.edit-toggle {
+    position: fixed;
+    top: 16px; left: 16px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: var(--navy);
+    color: #fff;
+    font-size: 1.1rem;
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+    z-index: 10001;
+}
+.edit-toggle.show, .edit-toggle.active { opacity: 1; pointer-events: auto; }
+.edit-banner {
+    position: fixed;
+    top: 16px; left: 50%;
+    transform: translateX(-50%);
+    background: var(--ink);
+    color: #fff;
+    font-size: 0.8rem;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    z-index: 10001;
+    display: none;
+}
+.edit-banner.active { display: block; }
+body.edit-active [contenteditable="true"] { outline: 1px dashed var(--sky); outline-offset: 3px; }
+body.edit-active [contenteditable="true"]:focus { outline: 2px solid var(--navy); }
+
+/* ===========================================
+   GRANDS ÉCRANS (projection en 1920 x 1080)
+   Textes plus grands, lisibles au fond de la salle
+   =========================================== */
+@media (min-width: 1500px) and (min-height: 850px) {
+    :root {
+        --title-size: clamp(3rem, 4.6vw, 5.4rem);
+        --h2-size: clamp(2.2rem, 2.9vw, 3.5rem);
+        --h3-size: clamp(1.3rem, 1.5vw, 1.9rem);
+        --body-size: clamp(1.1rem, 1.25vw, 1.5rem);
+        --small-size: clamp(0.85rem, 0.9vw, 1.1rem);
+        --slide-padding: clamp(3rem, 5vw, 6rem);
+    }
+    .lead { font-size: clamp(1.3rem, 1.6vw, 1.9rem); }
+    .chip, .arrow { font-size: clamp(1.2rem, 1.4vw, 1.7rem); }
+    figure.shot .frame { height: min(46vh, 520px); }
+    figure.shot img { max-height: min(46vh, 520px); }
+    .cols-shots figure.shot .frame { height: min(36vh, 420px); }
+    .cols-shots figure.shot img { max-height: min(36vh, 420px); }
+    .proof img { max-height: min(42vh, 480px); }
+}
+
+/* ===========================================
+   AJUSTEMENTS PETITS ÉCRANS
+   =========================================== */
+@media (max-width: 900px) {
+    .c3, .c4 { grid-template-columns: repeat(2, 1fr); }
+    .cols, .cols.wide-left { grid-template-columns: 1fr; }
+}
+@media (max-height: 700px) {
+    figure.shot .frame { height: min(38vh, 300px); }
+    .card { padding: 0.6rem; }
+}
+
+/* Schéma du modèle de données (slide 5) */
+figure.model { display: grid; grid-template-columns: 1fr 1.25fr; gap: clamp(0.6rem, 2vw, 2rem); align-items: center; }
+figure.model figcaption { grid-column: 1 / -1; font-size: var(--small-size); color: var(--muted); text-align: center; }
+.m-core, .m-links { display: flex; flex-direction: column; gap: clamp(0.4rem, 1.4vh, 1rem); }
+.m-box { background: var(--paper); border: 2px solid var(--navy); border-radius: 10px; padding: clamp(0.4rem, 1vh, 0.8rem) clamp(0.6rem, 1vw, 1rem); display: flex; flex-direction: column; }
+.m-box b { font-size: var(--body-size); }
+.m-box span { font-size: var(--small-size); color: var(--muted); }
+.m-box.main { background: var(--navy); }
+.m-box.main b, .m-box.main span { color: #F4F8FC; }
+.m-join { font-size: var(--small-size); font-weight: 700; color: var(--navy); text-align: center; }
+.m-rel { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.6rem; }
+.m-key { font-size: var(--small-size); font-weight: 700; color: var(--navy); white-space: nowrap; padding-left: 1.6em; position: relative; }
+.m-key::before { content: ""; position: absolute; left: 0; top: 50%; width: 1.2em; border-top: 2px dashed var(--navy); }
+
+/* ===========================================
+   SUPPORT V2 : ajustements
+   =========================================== */
+.proof.blueprint { width: 100%; }
+.proof.blueprint img { max-height: min(58vh, 620px); width: auto; max-width: 100%; display: block; margin: 0 auto; }
+.proof.blueprint figcaption { text-align: center; }
+.card ul.bullet-list { gap: clamp(0.25rem, 0.8vh, 0.6rem); }
+.slide-content > ul.bullet-list { max-width: 80ch; gap: clamp(0.4rem, 1.2vh, 1rem); }
+
+</style>
+<meta name="robots" content="noindex"><style>.edit-hotzone,.edit-toggle,.edit-banner{display:none!important}</style><script>addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E'||((e.ctrlKey||e.metaKey)&&e.key==='s'))e.stopImmediatePropagation()},true)</script></head>
+<body>
+
+<!-- Barre de progression, points de navigation, panneau de notes -->
+<div class="progress-bar" aria-hidden="true"></div>
+<nav class="nav-dots" aria-label="Navigation entre les slides"></nav>
+<div id="notes-panel" role="note" aria-live="polite"></div>
+<div class="keyboard-hint">← → pour naviguer · N : notes orateur · E : éditer · F : plein écran</div>
+
+<!-- Édition dans le navigateur -->
+<div class="edit-hotzone" aria-hidden="true"></div>
+<button class="edit-toggle" id="editToggle" title="Mode édition (E)" aria-label="Mode édition">✎</button>
+<div class="edit-banner">Mode édition : clique sur un texte pour le modifier · Ctrl+S (Cmd+S) pour enregistrer le fichier · E pour quitter</div>
+
+<main id="deck">
+
+<!-- ===========================================
+     SLIDE 1 : TITRE
+     =========================================== -->
+<section class="slide navy" data-title="Titre">
+  <div class="slide-content">
+    <img class="logo reveal" src="img/dwfa_logo.webp" alt="Logo Drinking Water For All" />
+    <p class="eyebrow reveal">Tableau de bord interactif pour Drinking Water For All</p>
+    <h1 class="reveal" style="max-width: 20ch;">Accès à l’eau potable&nbsp;: où DWFA doit-elle investir&nbsp;?</h1>
+    <p class="lead reveal">Bader B. · Data Analyst · novembre 2026</p>
+  </div>
+  <div class="waves decorative" aria-hidden="true">
+    <svg viewBox="0 0 1440 200" preserveAspectRatio="none">
+      <path d="M0,120 C240,80 480,160 720,120 C960,80 1200,150 1440,110 L1500,200 L0,200 Z"/>
+      <path d="M0,150 C200,120 420,180 700,150 C980,120 1200,175 1500,140 L1500,200 L0,200 Z"/>
+      <path d="M0,175 C260,160 520,195 800,172 C1080,150 1280,190 1500,170 L1500,200 L0,200 Z"/>
+    </svg>
+  </div>
+  <footer class="slide-footer"><span>Projet 10 · Option A, scénario DWFA</span><span class="pnum"></span></footer>
+  <aside class="notes"></aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 2 : LA DEMANDE
+     =========================================== -->
+<section class="slide content" data-title="La demande">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">01</span>La demande</p>
+    <h2 class="reveal">DWFA veut savoir où un financement aura le plus d’impact</h2>
+    <ul class="bullet-list reveal">
+      <li>L’ONG a demandé un financement à un bailleur de fonds.</li>
+      <li>S’il est accordé&nbsp;: investissement dans <b>un seul</b> de ses 3 domaines (création de services, modernisation, consulting), dans un pays encore à choisir.</li>
+      <li>Ma mission&nbsp;: un tableau de bord pour repérer les pays en difficulté et ceux où concentrer les efforts.</li>
+    </ul>
+    <div class="cards c3 reveal">
+      <div class="card accent"><p class="k">Domaine 1</p><h3>Création de services</h3></div>
+      <div class="card accent"><p class="k">Domaine 2</p><h3>Modernisation</h3></div>
+      <div class="card accent"><p class="k">Domaine 3</p><h3>Consulting</h3></div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source : mail de briefing et compte rendu de la réunion de lancement DWFA</span><span class="pnum"></span></footer>
+  <aside class="notes">Le dashboard ne décide pas à la place de DWFA, il lui donne les éléments pour choisir.</aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 3 : LES CONTRAINTES
+     =========================================== -->
+<section class="slide content tint" data-title="Les contraintes">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">02</span>Les contraintes</p>
+    <h2 class="reveal">Un cadre fixé dès la réunion de lancement</h2>
+    <div class="cards c2 reveal">
+      <div class="card accent"><p class="k">Structure</p><h3>3 vues</h3><p>Mondiale, continentale, nationale, avec des données cohérentes entre elles.</p></div>
+      <div class="card accent"><p class="k">Domaines</p><h3>1 graphique par domaine</h3><p>2 indicateurs croisés, donc un nuage de points.</p></div>
+      <div class="card accent"><p class="k">Filtre</p><h3>Exclure les pays trop instables</h3><p>Un filtre modifiable par l’utilisateur.</p></div>
+      <div class="card accent"><p class="k">Forme</p><h3>Palette bleue, dashboard accessible</h3><p>Le bleu, couleur de l’eau.</p></div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Source : compte rendu de la réunion de lancement DWFA</span><span class="pnum"></span></footer>
+  <aside class="notes">Ces contraintes ont structuré le blueprint (slide 8).</aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 4 : POURQUOI TABLEAU
+     =========================================== -->
+<section class="slide content" data-title="Pourquoi Tableau">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">03</span>Pourquoi Tableau</p>
+    <h2 class="reveal">Tableau Public&nbsp;: un lien suffit pour partager l’analyse</h2>
+    <div class="cards c3 reveal">
+      <div class="card accent"><p class="k">Pour DWFA</p><p>Le bailleur et les équipes terrain ouvrent le dashboard depuis un navigateur, <b>sans licence ni installation</b>.</p></div>
+      <div class="card accent"><p class="k">Pour le récit</p><p>La <b>Story Tableau</b>, demandée par le brief, guide le lecteur de la vision mondiale jusqu’à la recommandation.</p></div>
+      <div class="card accent"><p class="k">Pour les données</p><p><b>Cartes natives</b> à partir des noms de pays.</p></div>
+    </div>
+    <div class="bar reveal"><p><b>Contexte&nbsp;:</b> Power BI déjà pratiqué sur un projet précédent, et non disponible sur Mac. Contrainte acceptée&nbsp;: prendre en main un nouvel outil.</p></div>
+  </div>
+  <footer class="slide-footer"><span>Brief : « Tableau (histoire Tableau sur Tableau Public) ou Power BI »</span><span class="pnum"></span></footer>
+  <aside class="notes">Si on objecte que Power BI est plus répandu en entreprise&nbsp;: les deux font le travail, ici le critère était le partage public et la Story.</aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 5 : DONNÉES ET MODÈLE
+     =========================================== -->
+<section class="slide content tint" data-title="Données et modèle">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">04</span>Données et modèle</p>
+    <h2 class="reveal">5 fichiers OMS et FAO + la Banque mondiale, reliés par pays et par année</h2>
+    <div class="cols reveal">
+      <ul class="bullet-list">
+        <li>Accès à l’eau (OMS, 2000 à 2017, urbain / rural / total) et régions OMS&nbsp;: <b>jointure</b>.</li>
+        <li>Mortalité WASH (OMS, 2016), stabilité politique (FAO, indice Banque mondiale), population (FAO)&nbsp;: <b>relations</b> sur Pays + Année.</li>
+        <li>Ajout externe&nbsp;: PIB par habitant et densité (<b>Banque mondiale</b>), même relation Pays + Année.</li>
+      </ul>
+      <figure class="model" aria-label="Schéma du modèle de données : la table Eau, jointe aux régions OMS, est reliée par Pays et Année à la mortalité WASH, la stabilité politique et la population">
+        <div class="m-core">
+          <div class="m-box main"><b>Accès à l’eau</b><span>OMS · 2000 à 2017</span></div>
+          <div class="m-join">⟕ jointure sur Pays</div>
+          <div class="m-box"><b>Régions OMS</b><span>194 pays</span></div>
+        </div>
+        <div class="m-links">
+          <div class="m-rel"><span class="m-key">Pays + Année</span><div class="m-box"><b>Mortalité WASH</b><span>OMS · 2016</span></div></div>
+          <div class="m-rel"><span class="m-key">Pays + Année</span><div class="m-box"><b>Stabilité politique</b><span>FAO · 2000 à 2018</span></div></div>
+          <div class="m-rel"><span class="m-key">Pays + Année</span><div class="m-box"><b>Population</b><span>FAO · en milliers</span></div></div>
+          <div class="m-rel"><span class="m-key">Pays + Année</span><div class="m-box"><b>PIB/hab. et densité</b><span>Banque mondiale · ajout externe</span></div></div>
+        </div>
+        <figcaption>Modèle de données dans Tableau : 1 jointure, 4 relations, mode extrait</figcaption>
+      </figure>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Sources : OMS, Global Health Observatory ; FAOSTAT ; Banque mondiale</span><span class="pnum"></span></footer>
+  <aside class="notes">Des relations plutôt qu’une grande jointure, parce que les fichiers n’ont pas le même niveau de détail (années, zones). Une jointure aurait dupliqué des lignes.</aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 6 : PRÉTRAITEMENT
+     =========================================== -->
+<section class="slide content" data-title="Prétraitement">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">05</span>Prétraitement</p>
+    <h2 class="reveal">Rendre les fichiers comparables avant toute analyse</h2>
+    <div class="cols wide-left reveal">
+      <ul class="bullet-list">
+        <li><b>Noms de pays harmonisés</b> entre OMS et FAO. Exemple&nbsp;: «&nbsp;China&nbsp;» chez la FAO est un agrégat (Chine continentale + Hong Kong + Macao + Taïwan)&nbsp;; renommé et exclu, sinon ~31 M d’habitants comptés en trop.</li>
+        <li><b>Population en milliers</b> dans le fichier FAO&nbsp;: convertie en habitants (× 1&nbsp;000).</li>
+        <li><b>Taux de population urbaine</b> absent&nbsp;: recalculé à partir des populations urbaine et rurale.</li>
+        <li><b>Année de référence 2016</b>&nbsp;: la seule où tous les indicateurs existent, mortalité comprise.</li>
+      </ul>
+      <figure class="proof">
+        <img src="img/chk_chine_zoom.webp" alt="Extrait de la feuille de contrôle CHK Population Total 2016 : China, China Hong Kong SAR, China Macao SAR, China mainland et China Taiwan Province of apparaissent séparément" />
+        <figcaption>Contrôle dans Tableau&nbsp;: «&nbsp;China&nbsp;» = somme des 4 lignes qui suivent.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Contrôles : page Contrôles qualité du dashboard</span><span class="pnum"></span></footer>
+  <aside class="notes"></aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 7 : DIFFICULTÉS RENCONTRÉES
+     =========================================== -->
+<section class="slide content tint" data-title="Difficultés rencontrées">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">06</span>Difficultés rencontrées</p>
+    <h2 class="reveal">Ce que les données ne disent pas directement</h2>
+    <div class="cols reveal">
+      <ul class="bullet-list">
+        <li><b>Régions OMS ≠ continents</b>&nbsp;: l’Algérie est en Afrique, le Maroc en Méditerranée orientale. Gardées car c’est la source et le découpage du secteur de l’eau.</li>
+        <li><b>Séries incomplètes</b>&nbsp;: «&nbsp;géré en toute sécurité&nbsp;» manque pour beaucoup de pays&nbsp;; le Timor-Leste n’apparaît qu’après son indépendance (2002).</li>
+        <li><b>Un nouvel outil</b>&nbsp;: apprendre Tableau en cours de projet (champs calculés LOD, paramètres, Story).</li>
+      </ul>
+      <figure class="proof">
+        <img src="img/chk_missing_values_par_annee.webp" alt="Feuille de contrôle CHK Missing Values : nombre de pays renseignés par indicateur et par année, de 2000 à 2017" />
+        <figcaption>Contrôle dans Tableau&nbsp;: pays renseignés par indicateur et par année.</figcaption>
+      </figure>
+    </div>
+  </div>
+  <footer class="slide-footer"><span>Contrôles : page Contrôles qualité du dashboard</span><span class="pnum"></span></footer>
+  <aside class="notes">Chaque difficulté a une trace dans le dashboard (page Contrôles qualité, encadré Limites).</aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 8 : BLUEPRINT
+     =========================================== -->
+<section class="slide content" data-title="Blueprint">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">07</span>Blueprint</p>
+    <h2 class="reveal">Le cadrage avant la construction</h2>
+    <figure class="proof blueprint reveal">
+      <img src="img/blueprint_DWFA_table.webp" alt="Blueprint sur le modèle OpenClassrooms : 10 besoins utilisateurs avec leurs mesures, leur visualisation et leur vue" />
+      <figcaption>10 besoins utilisateurs, chacun relié à ses mesures, sa visualisation et sa vue.</figcaption>
+    </figure>
+  </div>
+  <footer class="slide-footer"><span>Document : maquette/blueprint_DWFA.pdf (modèle OpenClassrooms)</span><span class="pnum"></span></footer>
+  <aside class="notes">Le blueprint a servi de point de départ&nbsp;; le dashboard a ensuite évolué.</aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 9 : DU BLUEPRINT AU DASHBOARD
+     =========================================== -->
+<section class="slide content tint" data-title="Du blueprint au dashboard">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">08</span>Du blueprint au dashboard</p>
+    <h2 class="reveal">Ce qui a changé, et pourquoi</h2>
+    <table class="data reveal">
+      <tr><th>Prévu</th><th>Réalisé</th><th>Pourquoi</th></tr>
+      <tr><td>Nuages de points dans la vue continentale</td><td>Page Opportunités dédiée, couleurs par région, quadrants</td><td>Lisibilité</td></tr>
+      <tr><td>Courbes par région sur la vue mondiale</td><td>Une courbe mondiale urbain / rural, carte agrandie</td><td>Rester global</td></tr>
+      <tr><td>Filtre de stabilité</td><td>Curseur qui pilote aussi les classements</td><td>Décider selon le risque accepté</td></tr>
+      <tr><td>3 vues</td><td>+ Accueil, Opportunités, Recommandation, Story</td><td>Guider jusqu’à la décision</td></tr>
+    </table>
+  </div>
+  <footer class="slide-footer"><span>Évolutions issues des sessions de mentorat</span><span class="pnum"></span></footer>
+  <aside class="notes"></aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 10 : OPTIMISATION ET ACCESSIBILITÉ
+     =========================================== -->
+<section class="slide content" data-title="Optimisation et accessibilité">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">09</span>Optimisation et accessibilité</p>
+    <h2 class="reveal">Un dashboard rapide et lisible</h2>
+    <div class="cards c2 reveal">
+      <div class="card accent"><p class="k">Optimisation</p>
+        <ul class="bullet-list">
+          <li>Extrait de données plutôt que CSV en direct.</li>
+          <li>Relations plutôt que jointures.</li>
+          <li>Moyennes pondérées par la population calculées une fois par pays et par année (LOD).</li>
+          <li>Filtres partagés entre les feuilles.</li>
+        </ul>
+      </div>
+      <div class="card accent"><p class="k">Accessibilité</p>
+        <ul class="bullet-list">
+          <li>Palette bleue.</li>
+          <li>Palette adaptée aux daltoniens pour les régions.</li>
+          <li>Valeurs affichées sur les graphiques, titres explicites.</li>
+          <li>Infobulles.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <footer class="slide-footer"><span></span><span class="pnum"></span></footer>
+  <aside class="notes"></aside>
+</section>
+
+<!-- ===========================================
+     SLIDE 11 : LIMITES ET SUITE
+     =========================================== -->
+<section class="slide content tint" data-title="Limites et suite">
+  <div class="slide-content">
+    <p class="eyebrow reveal"><span class="num">10</span>Limites et suite</p>
+    <h2 class="reveal">Ce qu’il faudrait pour aller plus loin</h2>
+    <div class="cards c2 reveal">
+      <div class="card accent"><p class="k">Limites</p>
+        <ul class="bullet-list">
+          <li>Données jusqu’en 2017.</li>
+          <li>Mortalité sur une seule année.</li>
+          <li>Régions administratives.</li>
+          <li>Moyennes régionales non pondérées.</li>
+        </ul>
+      </div>
+      <div class="card accent"><p class="k">Suite</p>
+        <ul class="bullet-list">
+          <li>Valider la présélection avec les équipes terrain.</li>
+          <li>Utiliser le PIB par habitant pour vérifier la capacité de chaque pays à cofinancer et entretenir les infrastructures.</li>
+          <li>Mettre à jour avec la dernière publication JMP OMS / UNICEF.</li>
+        </ul>
+      </div>
+    </div>
+    <div class="bar reveal"><p><b>Je vous propose de voir tout ça dans le dashboard.</b></p></div>
+  </div>
+  <footer class="slide-footer"><span>Démo : Accueil, Monde, Régions, Pays, Opportunités, Recommandation</span><span class="pnum"></span></footer>
+  <aside class="notes">Démo&nbsp;: Accueil, Monde, Régions, Pays, Opportunités, puis Recommandation avec le curseur à -3,5 puis -1,5.</aside>
+</section>
+
+</main>
+
+<script>
+/* ===========================================
+   CAPTURES : affiche l'image si le fichier existe dans assets/,
+   sinon garde l'emplacement pointillé avec le nom attendu
+   =========================================== */
+function loadShots() {
+    document.querySelectorAll('figure.shot[data-src]').forEach(function (fig) {
+        if (fig.querySelector('img')) return; /* déjà chargée (fichier réenregistré) */
+        var img = new Image();
+        img.onload = function () {
+            img.alt = fig.dataset.alt || '';
+            fig.insertBefore(img, fig.firstChild);
+            fig.classList.add('loaded');
+        };
+        img.src = fig.dataset.src;
+    });
+}
+
+/* ===========================================
+   SLIDE PRESENTATION CONTROLLER
+   Clavier, molette, swipe, points, progression, notes
+   =========================================== */
+class SlidePresentation {
+    constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.currentSlide = 0;
+        this.progressBar = document.querySelector('.progress-bar');
+        this.navDotsContainer = document.querySelector('.nav-dots');
+        this.notesPanel = document.getElementById('notes-panel');
+        this.wheelLock = false;
+        this.numberSlides();
+        this.setupNavDots();
+        this.setupIntersectionObserver();
+        this.setupKeyboardNav();
+        this.setupWheelNav();
+        this.setupTouchNav();
+        this.updateUI();
+        setTimeout(function () {
+            var hint = document.querySelector('.keyboard-hint');
+            if (hint) hint.classList.add('hide');
+        }, 5000);
+    }
+
+    /* Numéro "n / total" dans chaque pied de slide */
+    numberSlides() {
+        var total = this.slides.length;
+        this.slides.forEach(function (s, i) {
+            var n = s.querySelector('.pnum');
+            if (n) n.textContent = (i + 1) + ' / ' + total;
+        });
+    }
+
+    /* Ajoute .visible quand une slide entre à l'écran (déclenche les animations) */
+    setupIntersectionObserver() {
+        var self = this;
+        var observer = new IntersectionObserver(function (entries) {
+            entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('visible');
+                    self.currentSlide = self.slides.indexOf(entry.target);
+                    self.updateUI();
+                }
+            });
+        }, { threshold: 0.55 });
+        this.slides.forEach(function (s) { observer.observe(s); });
+    }
+
+    goTo(i) {
+        if (i < 0 || i >= this.slides.length) return;
+        this.currentSlide = i;
+        this.slides[i].scrollIntoView({ behavior: 'smooth' });
+        this.updateUI();
+    }
+
+    next() { this.goTo(this.currentSlide + 1); }
+    prev() { this.goTo(this.currentSlide - 1); }
+
+    setupKeyboardNav() {
+        var self = this;
+        document.addEventListener('keydown', function (e) {
+            if (e.target.isContentEditable) return;
+            if (['ArrowDown', 'ArrowRight', 'PageDown', ' '].includes(e.key)) { e.preventDefault(); self.next(); }
+            else if (['ArrowUp', 'ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); self.prev(); }
+            else if (e.key === 'Home') { e.preventDefault(); self.goTo(0); }
+            else if (e.key === 'End') { e.preventDefault(); self.goTo(self.slides.length - 1); }
+            else if (e.key === 'n' || e.key === 'N') { document.body.classList.toggle('show-notes'); self.updateUI(); }
+            else if (e.key === 'f' || e.key === 'F') {
+                if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(function () {});
+                else document.exitFullscreen();
+            }
+        });
+    }
+
+    /* Molette : une slide par geste */
+    setupWheelNav() {
+        var self = this;
+        window.addEventListener('wheel', function (e) {
+            if (document.body.classList.contains('edit-active')) return;
+            e.preventDefault();
+            if (self.wheelLock || Math.abs(e.deltaY) < 12) return;
+            self.wheelLock = true;
+            if (e.deltaY > 0) self.next(); else self.prev();
+            setTimeout(function () { self.wheelLock = false; }, 700);
+        }, { passive: false });
+    }
+
+    setupTouchNav() {
+        var self = this;
+        var startY = null;
+        window.addEventListener('touchstart', function (e) { startY = e.touches[0].clientY; }, { passive: true });
+        window.addEventListener('touchend', function (e) {
+            if (startY === null) return;
+            var dy = startY - e.changedTouches[0].clientY;
+            if (Math.abs(dy) > 50) { if (dy > 0) self.next(); else self.prev(); }
+            startY = null;
+        }, { passive: true });
+    }
+
+    setupNavDots() {
+        var self = this;
+        this.navDotsContainer.innerHTML = ''; /* évite les doublons après réenregistrement */
+        this.slides.forEach(function (s, i) {
+            var b = document.createElement('button');
+            b.setAttribute('aria-label', 'Aller à la slide ' + (i + 1) + ' : ' + (s.dataset.title || ''));
+            b.addEventListener('click', function () { self.goTo(i); });
+            self.navDotsContainer.appendChild(b);
+        });
+    }
+
+    updateUI() {
+        var i = this.currentSlide;
+        var pct = this.slides.length > 1 ? (i / (this.slides.length - 1)) * 100 : 100;
+        this.progressBar.style.width = pct + '%';
+        Array.from(this.navDotsContainer.children).forEach(function (d, k) {
+            d.classList.toggle('active', k === i);
+        });
+        if (document.body.classList.contains('show-notes')) {
+            var notes = this.slides[i].querySelector('aside.notes');
+            this.notesPanel.innerHTML = '<b>' + (i + 1) + '. ' + (this.slides[i].dataset.title || '') + '</b><br>' + (notes ? notes.innerHTML : 'Pas de notes.');
+        }
+    }
+}
+
+/* ===========================================
+   ÉDITION DANS LE NAVIGATEUR
+   Sauvegarde automatique locale + export du fichier (Ctrl/Cmd+S)
+   Changer DECK_VERSION invalide les anciennes sauvegardes locales
+   =========================================== */
+var DECK_VERSION = 'dwfa-deck-v3-support';
+
+class InlineEditor {
+    constructor() {
+        this.isActive = false;
+        this.selector = 'h1, h2, h3, p, li, td, th, figcaption, .chip, .tag';
+        this.deck = document.getElementById('deck');
+        this.toggle = document.getElementById('editToggle');
+        this.banner = document.querySelector('.edit-banner');
+        this.restore();
+    }
+
+    restore() {
+        try {
+            var saved = localStorage.getItem(DECK_VERSION);
+            if (saved) this.deck.innerHTML = saved;
+        } catch (e) { /* stockage indisponible : on garde le fichier tel quel */ }
+    }
+
+    save() {
+        try {
+            var clone = this.deck.cloneNode(true);
+            clone.querySelectorAll('[contenteditable]').forEach(function (el) { el.removeAttribute('contenteditable'); });
+            clone.querySelectorAll('.slide').forEach(function (s) { s.classList.remove('visible'); });
+            localStorage.setItem(DECK_VERSION, clone.innerHTML);
+        } catch (e) { /* ignoré */ }
+    }
+
+    toggleEditMode() {
+        this.isActive = !this.isActive;
+        var self = this;
+        document.body.classList.toggle('edit-active', this.isActive);
+        this.toggle.classList.toggle('active', this.isActive);
+        this.banner.classList.toggle('active', this.isActive);
+        this.deck.querySelectorAll(this.selector).forEach(function (el) {
+            if (self.isActive) el.setAttribute('contenteditable', 'true');
+            else el.removeAttribute('contenteditable');
+        });
+        if (!this.isActive) { this.save(); this.toggle.classList.remove('show'); }
+    }
+
+    exportFile() {
+        /* Retire l'état d'édition pour que le fichier enregistré s'ouvre proprement */
+        var editableEls = Array.from(document.querySelectorAll('[contenteditable]'));
+        editableEls.forEach(function (el) { el.removeAttribute('contenteditable'); });
+        document.body.classList.remove('edit-active', 'show-notes');
+        this.toggle.classList.remove('active', 'show');
+        this.banner.classList.remove('active', 'show');
+        var visibles = Array.from(document.querySelectorAll('.slide.visible'));
+        visibles.forEach(function (s) { s.classList.remove('visible'); });
+
+        var html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+        visibles.forEach(function (s) { s.classList.add('visible'); });
+        if (this.isActive) {
+            document.body.classList.add('edit-active');
+            editableEls.forEach(function (el) { el.setAttribute('contenteditable', 'true'); });
+            this.toggle.classList.add('active');
+            this.banner.classList.add('active');
+        }
+
+        var blob = new Blob([html], { type: 'text/html' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'support_v2.html';
+        a.click();
+        URL.revokeObjectURL(a.href);
+    }
+}
+
+/* ===========================================
+   DÉMARRAGE
+   L'éditeur restaure d'abord le contenu, puis la présentation s'initialise
+   =========================================== */
+var editor = new InlineEditor();
+loadShots();
+var deck = new SlidePresentation();
+
+var editToggle = document.getElementById('editToggle');
+var hotzone = document.querySelector('.edit-hotzone');
+var hideTimeout = null;
+
+editToggle.addEventListener('click', function () { editor.toggleEditMode(); });
+hotzone.addEventListener('click', function () { editor.toggleEditMode(); });
+hotzone.addEventListener('mouseenter', function () { clearTimeout(hideTimeout); editToggle.classList.add('show'); });
+hotzone.addEventListener('mouseleave', function () {
+    hideTimeout = setTimeout(function () { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+});
+editToggle.addEventListener('mouseenter', function () { clearTimeout(hideTimeout); });
+editToggle.addEventListener('mouseleave', function () {
+    hideTimeout = setTimeout(function () { if (!editor.isActive) editToggle.classList.remove('show'); }, 400);
+});
+
+document.addEventListener('keydown', function (e) {
+    if ((e.key === 'e' || e.key === 'E') && !e.target.isContentEditable) editor.toggleEditMode();
+    if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); editor.save(); editor.exportFile(); }
+});
+document.addEventListener('input', function () { if (editor.isActive) editor.save(); });
+</script>
+</body>
+</html>

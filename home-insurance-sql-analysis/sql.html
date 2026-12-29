@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Requêtes SQL | Portefeuille d’assurance habitation</title><meta name="description" content="SQL queries and results on a home insurance portfolio."><link rel="canonical" href="https://bader.page/home-insurance-sql-analysis/sql.html"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>
+:root{--accent:#ff3300;--ink:#111;--line:#e4e4e4;--bar:52px;--side:300px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif}
+.nb-bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:22px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);font:500 14px/1 -apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;overflow-x:auto}
+.nb-bar a{color:var(--ink);text-decoration:none;padding:19px 0 16px;border-bottom:3px solid transparent}.nb-bar .nom{font-weight:800}.nb-bar a:hover,.nb-bar a.on{border-color:var(--accent)}
+.nb-bar .avis{color:#666;font-weight:400}.nb-bar button{margin-left:auto;font:inherit;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.nb-bar button:hover{background:var(--ink);color:#fff}
+
+.nb-toc{position:fixed;top:var(--bar);left:0;bottom:0;width:var(--side);overflow-y:auto;padding:20px 16px 40px 24px;border-right:1px solid var(--line);background:#fafafa;font-size:13px;line-height:1.4}
+.nb-toc a{display:block;color:#444;text-decoration:none;padding:4px 8px;border-left:2px solid transparent}.nb-toc a:hover{border-color:var(--accent);background:#fff}.nb-toc b{display:block;margin:16px 0 4px;padding:0 8px}
+main{margin-left:var(--side);padding:calc(var(--bar) + 28px) 32px 90px}main>*{max-width:1040px;margin-left:auto;margin-right:auto}
+h1{font-size:2rem;line-height:1.2}h2{font-size:1.5rem;margin-top:64px;border-top:2px solid var(--ink);padding-top:18px}h3{font-size:1.1rem;line-height:1.4;margin-top:40px}
+.highlight{background:#f5f5f5;border:1px solid var(--line);padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.5}.highlight pre{margin:0}.tab{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;margin:12px 0;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}th{border-color:var(--ink)}.sans-code .highlight{display:none}
+@media(max-width:1000px){.nb-toc{display:none}main{margin-left:0;padding:calc(var(--bar) + 16px) 16px 60px}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */</style></head>
+<body><nav class="nb-bar" aria-label="Navigation"><a class="nom" href="/">Bader B.</a><a href="./">Présentation</a><a href="sql.html" class=on aria-current=page>Requêtes SQL</a><a href="excel.html">Schéma et tableau de bord Excel</a><a href="https://github.com/bader28-lab/home-insurance-sql-analysis">GitHub</a><button type="button">Masquer le code</button></nav>
+<nav class="nb-toc" aria-label="Sommaire"><b>Business questions</b><a href="#Q1">Q1. Contract numbers and surface for postal code 92100</a><a href="#Q2">Q2. Regions of France</a><a href="#Q3">Q3. Number of contracts on main residences</a><a href="#Q4">Q4. The 5 contracts with the largest surfaces</a><a href="#Q5">Q5. Average monthly premium</a><a href="#Q6">Q6. Number of contracts by declared value band</a><a href="#Q7">Q7. Number of &quot;Integral&quot; contracts in Pays de la Loire</a><a href="#Q8">Q8. Contracts on houses in department 71, with contract type and formula</a><a href="#Q9">Q9. Average surface of contracts in Paris</a><a href="#Q10">Q10. The 10 departments with the highest average premium</a><a href="#Q11">Q11. Communes with at least 150 contracts</a><a href="#Q12">Q12. Number of contracts by region</a><b>Data quality checks</b><a href="#DQ1">DQ1. Contracts rejected at load time because their commune code matches no commune</a><a href="#DQ2">DQ2. Contracts with a surface of 0</a><a href="#DQ3">DQ3. Commune names shared by several communes: never group or join on the name</a><a href="#DQ4">DQ4. Postal code consistent with the department of the commune</a><a href="#DQ5">DQ5. Load reconciliation: source rows = loaded + rejected</a><b>Going further</b><a href="#GF1">GF1. Share of each region in the portfolio, with a running total</a><a href="#GF2">GF2. Premium per square meter by department, ranked, for departments with enough contracts</a><a href="#GF3">GF3. Uptake of the &quot;Integral&quot; formula by region, compared with the national rate</a><a href="#GF4">GF4. The most expensive contract of each region, with its gap to the regional average</a></nav><main><h1>Home insurance portfolio in SQL</h1><p>Every query with its result. The original contracts are not published: results below come from <b>synthetic contracts</b> and only show that the queries run. The real figures are in the <a href="https://github.com/bader28-lab/home-insurance-sql-analysis#key-results">key results</a>.</p><h2>Business questions</h2><h3 id="Q1">Q1. Contract numbers and surface for postal code 92100</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">Contrat_ID</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">numero_contrat</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Surface</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">surface_m2</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">Code_postal</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;92100&#39;</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">surface_m2</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>numero_contrat</th>
+  <th>surface_m2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>115889</td>
+  <td>130</td>
+</tr>
+<tr>
+  <td>115729</td>
+  <td>111</td>
+</tr>
+<tr>
+  <td>122955</td>
+  <td>111</td>
+</tr>
+<tr>
+  <td>104462</td>
+  <td>108</td>
+</tr>
+<tr>
+  <td>126385</td>
+  <td>104</td>
+</tr>
+<tr>
+  <td>128052</td>
+  <td>104</td>
+</tr>
+<tr>
+  <td>124607</td>
+  <td>103</td>
+</tr>
+<tr>
+  <td>117389</td>
+  <td>101</td>
+</tr>
+<tr>
+  <td>112409</td>
+  <td>98</td>
+</tr>
+<tr>
+  <td>121858</td>
+  <td>98</td>
+</tr>
+<tr>
+  <td>122139</td>
+  <td>94</td>
+</tr>
+<tr>
+  <td>121689</td>
+  <td>92</td>
+</tr>
+<tr>
+  <td>104037</td>
+  <td>86</td>
+</tr>
+<tr>
+  <td>121381</td>
+  <td>86</td>
+</tr>
+<tr>
+  <td>101129</td>
+  <td>83</td>
+</tr>
+<tr>
+  <td>127398</td>
+  <td>82</td>
+</tr>
+<tr>
+  <td>130402</td>
+  <td>82</td>
+</tr>
+<tr>
+  <td>110103</td>
+  <td>79</td>
+</tr>
+<tr>
+  <td>106203</td>
+  <td>78</td>
+</tr>
+<tr>
+  <td>117635</td>
+  <td>77</td>
+</tr>
+</tbody>
+</table>
+<p><em>101 rows, first 20 shown.</em></p>
+</div><h3 id="Q2">Q2. Regions of France</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">DISTINCT</span><span class="w"> </span><span class="n">reg_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">reg_nom</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">COMMUNE</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">reg_code</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>reg_code</th>
+  <th>reg_nom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>01</td>
+  <td>Guadeloupe</td>
+</tr>
+<tr>
+  <td>02</td>
+  <td>Martinique</td>
+</tr>
+<tr>
+  <td>03</td>
+  <td>Guyane</td>
+</tr>
+<tr>
+  <td>04</td>
+  <td>La Réunion</td>
+</tr>
+<tr>
+  <td>06</td>
+  <td>Mayotte</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td>Île-de-France</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td>Centre-Val de Loire</td>
+</tr>
+<tr>
+  <td>27</td>
+  <td>Bourgogne-Franche-Comté</td>
+</tr>
+<tr>
+  <td>28</td>
+  <td>Normandie</td>
+</tr>
+<tr>
+  <td>32</td>
+  <td>Hauts-de-France</td>
+</tr>
+<tr>
+  <td>44</td>
+  <td>Grand Est</td>
+</tr>
+<tr>
+  <td>52</td>
+  <td>Pays de la Loire</td>
+</tr>
+<tr>
+  <td>53</td>
+  <td>Bretagne</td>
+</tr>
+<tr>
+  <td>75</td>
+  <td>Nouvelle-Aquitaine</td>
+</tr>
+<tr>
+  <td>76</td>
+  <td>Occitanie</td>
+</tr>
+<tr>
+  <td>84</td>
+  <td>Auvergne-Rhône-Alpes</td>
+</tr>
+<tr>
+  <td>93</td>
+  <td>Provence-Alpes-Côte d'Azur</td>
+</tr>
+<tr>
+  <td>94</td>
+  <td>Corse</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q3">Q3. Number of contracts on main residences</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats_residence_principale</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">Type_contrat</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Residence principale&#39;</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_contrats_residence_principale</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>25394</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q4">Q4. The 5 contracts with the largest surfaces</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">Contrat_ID</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">numero_contrat</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Surface</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">surface_m2</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">Surface</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">5</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>numero_contrat</th>
+  <th>surface_m2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>117580</td>
+  <td>394</td>
+</tr>
+<tr>
+  <td>122887</td>
+  <td>300</td>
+</tr>
+<tr>
+  <td>104910</td>
+  <td>266</td>
+</tr>
+<tr>
+  <td>119718</td>
+  <td>265</td>
+</tr>
+<tr>
+  <td>119244</td>
+  <td>263</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q5">Q5. Average monthly premium</h3><p>Change: the delivered query filtered on main residences, the question covers all contracts</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                              </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">Prix_cotisation_mensuel</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">cotisation_moyenne</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_contrats</th>
+  <th>cotisation_moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>29991</td>
+  <td>19.27</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q6">Q6. Number of contracts by declared value band</h3><p>Change: bands sorted by value, not by count, so the distribution reads in order</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">Valeur_declaree_biens</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">tranche_valeur</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">              </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">Valeur_declaree_biens</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">CASE</span><span class="w"> </span><span class="n">Valeur_declaree_biens</span>
+<span class="w">             </span><span class="k">WHEN</span><span class="w"> </span><span class="s1">&#39;0-25000&#39;</span><span class="w">      </span><span class="k">THEN</span><span class="w"> </span><span class="mi">1</span>
+<span class="w">             </span><span class="k">WHEN</span><span class="w"> </span><span class="s1">&#39;25000-50000&#39;</span><span class="w">  </span><span class="k">THEN</span><span class="w"> </span><span class="mi">2</span>
+<span class="w">             </span><span class="k">WHEN</span><span class="w"> </span><span class="s1">&#39;50000-100000&#39;</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="mi">3</span>
+<span class="w">             </span><span class="k">WHEN</span><span class="w"> </span><span class="s1">&#39;100000+&#39;</span><span class="w">      </span><span class="k">THEN</span><span class="w"> </span><span class="mi">4</span>
+<span class="w">         </span><span class="k">END</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>tranche_valeur</th>
+  <th>nb_contrats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0-25000</td>
+  <td>23347</td>
+</tr>
+<tr>
+  <td>25000-50000</td>
+  <td>6184</td>
+</tr>
+<tr>
+  <td>50000-100000</td>
+  <td>362</td>
+</tr>
+<tr>
+  <td>100000+</td>
+  <td>98</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q7">Q7. Number of &quot;Integral&quot; contracts in Pays de la Loire</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_formules_integral</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Formule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Integral&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Pays de la Loire&#39;</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_formules_integral</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>578</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q8">Q8. Contracts on houses in department 71, with contract type and formula</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Contrat_ID</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">numero_contrat</span><span class="p">,</span>
+<span class="w">       </span><span class="k">c</span><span class="p">.</span><span class="n">Type_contrat</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">type_contrat</span><span class="p">,</span>
+<span class="w">       </span><span class="k">c</span><span class="p">.</span><span class="n">Formule</span><span class="w">      </span><span class="k">AS</span><span class="w"> </span><span class="n">formule</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Maison&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;71&#39;</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Contrat_ID</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>numero_contrat</th>
+  <th>type_contrat</th>
+  <th>formule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>107029</td>
+  <td>Residence secondaire</td>
+  <td>Classique</td>
+</tr>
+<tr>
+  <td>107264</td>
+  <td>Residence principale</td>
+  <td>Classique</td>
+</tr>
+<tr>
+  <td>108297</td>
+  <td>Residence principale</td>
+  <td>Classique</td>
+</tr>
+<tr>
+  <td>120312</td>
+  <td>Residence principale</td>
+  <td>Integral</td>
+</tr>
+<tr>
+  <td>121975</td>
+  <td>Mise en location</td>
+  <td>Classique</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q9">Q9. Average surface of contracts in Paris</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Surface</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">surface_moyenne_paris</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;75&#39;</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>surface_moyenne_paris</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>56.31</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q10">Q10. The 10 departments with the highest average premium</h3><p>Change: the number of contracts is shown, so a ranking based on a handful of contracts is visible</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_nom</span><span class="w">                                 </span><span class="k">AS</span><span class="w"> </span><span class="n">departement</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                                  </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Prix_cotisation_mensuel</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">cotisation_moyenne</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_nom</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">cotisation_moyenne</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>departement</th>
+  <th>nb_contrats</th>
+  <th>cotisation_moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Paris</td>
+  <td>5264</td>
+  <td>36.86</td>
+</tr>
+<tr>
+  <td>La Réunion</td>
+  <td>14</td>
+  <td>17.36</td>
+</tr>
+<tr>
+  <td>Hauts-de-Seine</td>
+  <td>524</td>
+  <td>17.04</td>
+</tr>
+<tr>
+  <td>Val-d'Oise</td>
+  <td>1225</td>
+  <td>17</td>
+</tr>
+<tr>
+  <td>Seine-et-Marne</td>
+  <td>3362</td>
+  <td>16.95</td>
+</tr>
+<tr>
+  <td>Yvelines</td>
+  <td>1706</td>
+  <td>16.87</td>
+</tr>
+<tr>
+  <td>Essonne</td>
+  <td>1275</td>
+  <td>16.85</td>
+</tr>
+<tr>
+  <td>Val-de-Marne</td>
+  <td>318</td>
+  <td>16.8</td>
+</tr>
+<tr>
+  <td>Seine-Saint-Denis</td>
+  <td>260</td>
+  <td>16.76</td>
+</tr>
+<tr>
+  <td>Ardèche</td>
+  <td>95</td>
+  <td>16.2</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q11">Q11. Communes with at least 150 contracts</h3><p>Change: grouped by commune code, not by name. More than 2,000 names are shared by several communes (there are 14 &quot;STE COLOMBE&quot;): grouping by name would add their contracts together</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">com_nom_maj_court</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">commune</span><span class="p">,</span>
+<span class="w">       </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">com_nom_maj_court</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">150</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_contrats</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>commune</th>
+  <th>dep_code</th>
+  <th>nb_contrats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>PARIS 07</td>
+  <td>75</td>
+  <td>292</td>
+</tr>
+<tr>
+  <td>PARIS 06</td>
+  <td>75</td>
+  <td>290</td>
+</tr>
+<tr>
+  <td>PARIS 14</td>
+  <td>75</td>
+  <td>290</td>
+</tr>
+<tr>
+  <td>NANTES</td>
+  <td>44</td>
+  <td>280</td>
+</tr>
+<tr>
+  <td>PARIS 02</td>
+  <td>75</td>
+  <td>280</td>
+</tr>
+<tr>
+  <td>PARIS 04</td>
+  <td>75</td>
+  <td>280</td>
+</tr>
+<tr>
+  <td>PARIS 05</td>
+  <td>75</td>
+  <td>273</td>
+</tr>
+<tr>
+  <td>PARIS 19</td>
+  <td>75</td>
+  <td>273</td>
+</tr>
+<tr>
+  <td>PARIS 01</td>
+  <td>75</td>
+  <td>266</td>
+</tr>
+<tr>
+  <td>PARIS 12</td>
+  <td>75</td>
+  <td>266</td>
+</tr>
+<tr>
+  <td>PARIS 13</td>
+  <td>75</td>
+  <td>260</td>
+</tr>
+<tr>
+  <td>PARIS 20</td>
+  <td>75</td>
+  <td>259</td>
+</tr>
+<tr>
+  <td>PARIS 08</td>
+  <td>75</td>
+  <td>258</td>
+</tr>
+<tr>
+  <td>PARIS 09</td>
+  <td>75</td>
+  <td>256</td>
+</tr>
+<tr>
+  <td>PARIS 18</td>
+  <td>75</td>
+  <td>252</td>
+</tr>
+<tr>
+  <td>PARIS 11</td>
+  <td>75</td>
+  <td>248</td>
+</tr>
+<tr>
+  <td>PARIS 16</td>
+  <td>75</td>
+  <td>248</td>
+</tr>
+<tr>
+  <td>PARIS 10</td>
+  <td>75</td>
+  <td>246</td>
+</tr>
+<tr>
+  <td>PARIS 15</td>
+  <td>75</td>
+  <td>245</td>
+</tr>
+<tr>
+  <td>RENNES</td>
+  <td>35</td>
+  <td>244</td>
+</tr>
+</tbody>
+</table>
+<p><em>42 rows, first 20 shown.</em></p>
+</div><h3 id="Q12">Q12. Number of contracts by region</h3><p>Change: rejected contracts are counted on their own line, so the total matches the source file</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">region</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;Commune inconnue (contrats rejetés)&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT_REJETE</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_contrats</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>region</th>
+  <th>nb_contrats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Île-de-France</td>
+  <td>13934</td>
+</tr>
+<tr>
+  <td>Provence-Alpes-Côte d'Azur</td>
+  <td>3258</td>
+</tr>
+<tr>
+  <td>Auvergne-Rhône-Alpes</td>
+  <td>2986</td>
+</tr>
+<tr>
+  <td>Nouvelle-Aquitaine</td>
+  <td>2122</td>
+</tr>
+<tr>
+  <td>Occitanie</td>
+  <td>1535</td>
+</tr>
+<tr>
+  <td>Pays de la Loire</td>
+  <td>1210</td>
+</tr>
+<tr>
+  <td>Hauts-de-France</td>
+  <td>1193</td>
+</tr>
+<tr>
+  <td>Bretagne</td>
+  <td>903</td>
+</tr>
+<tr>
+  <td>Normandie</td>
+  <td>879</td>
+</tr>
+<tr>
+  <td>Grand Est</td>
+  <td>713</td>
+</tr>
+<tr>
+  <td>Centre-Val de Loire</td>
+  <td>597</td>
+</tr>
+<tr>
+  <td>Bourgogne-Franche-Comté</td>
+  <td>276</td>
+</tr>
+<tr>
+  <td>Corse</td>
+  <td>250</td>
+</tr>
+<tr>
+  <td>Martinique</td>
+  <td>85</td>
+</tr>
+<tr>
+  <td>Guyane</td>
+  <td>36</td>
+</tr>
+<tr>
+  <td>La Réunion</td>
+  <td>14</td>
+</tr>
+<tr>
+  <td>Commune inconnue (contrats rejetés)</td>
+  <td>9</td>
+</tr>
+</tbody>
+</table>
+</div><h2>Data quality checks</h2><h3 id="DQ1">DQ1. Contracts rejected at load time because their commune code matches no commune</h3><p>In the original data, 9 contracts from La Réunion carried a postal code (97460) in place of the commune code (97415). An inner join dropped them without any warning.</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">motif</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Code_dep_code_commune</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Code_postal</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT_REJETE</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">motif</span><span class="p">,</span><span class="w"> </span><span class="n">Code_dep_code_commune</span><span class="p">,</span><span class="w"> </span><span class="n">Code_postal</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_contrats</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>motif</th>
+  <th>Code_dep_code_commune</th>
+  <th>Code_postal</th>
+  <th>nb_contrats</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Code commune absent du référentiel</td>
+  <td>97434</td>
+  <td>97434</td>
+  <td>4</td>
+</tr>
+<tr>
+  <td>Code commune absent du référentiel</td>
+  <td>97470</td>
+  <td>97470</td>
+  <td>4</td>
+</tr>
+<tr>
+  <td>Code commune absent du référentiel</td>
+  <td>97460</td>
+  <td>97460</td>
+  <td>1</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="DQ2">DQ2. Contracts with a surface of 0</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">Contrat_ID</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Type_local</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Surface</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Prix_cotisation_mensuel</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">Surface</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">0</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>Contrat_ID</th>
+  <th>Type_local</th>
+  <th>Surface</th>
+  <th>Prix_cotisation_mensuel</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>117774</td>
+  <td>Appartement</td>
+  <td>0</td>
+  <td>8</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="DQ3">DQ3. Commune names shared by several communes: never group or join on the name</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">            </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_noms_partages</span><span class="p">,</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">nb_communes</span><span class="p">)</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_communes_concernees</span><span class="p">,</span>
+<span class="w">       </span><span class="k">MAX</span><span class="p">(</span><span class="n">nb_communes</span><span class="p">)</span><span class="w">    </span><span class="k">AS</span><span class="w"> </span><span class="n">max_communes_meme_nom</span>
+<span class="k">FROM</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">com_nom_maj_court</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_communes</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">COMMUNE</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">com_nom_maj_court</span>
+<span class="w">    </span><span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span>
+<span class="p">);</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_noms_partages</th>
+  <th>nb_communes_concernees</th>
+  <th>max_communes_meme_nom</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1482</td>
+  <td>3770</td>
+  <td>12</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="DQ4">DQ4. Postal code consistent with the department of the commune</h3><p>The first two characters of a postal code give the department, except in Corsica (20) and overseas (97). A mismatch points to a wrong commune code or a typo in the address.</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Contrat_ID</span><span class="p">,</span>
+<span class="w">       </span><span class="k">c</span><span class="p">.</span><span class="n">Code_postal</span><span class="p">,</span>
+<span class="w">       </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">m</span><span class="p">.</span><span class="n">com_nom_maj_court</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;2A&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;2B&#39;</span><span class="p">)</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">LIKE</span><span class="w"> </span><span class="s1">&#39;97%&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">substr</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Code_postal</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>Contrat_ID</th>
+  <th>Code_postal</th>
+  <th>dep_code</th>
+  <th>com_nom_maj_court</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p><em>No rows: the check passes.</em></p>
+</div><h3 id="DQ5">DQ5. Load reconciliation: source rows = loaded + rejected</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="p">)</span><span class="w">        </span><span class="k">AS</span><span class="w"> </span><span class="n">contrats_charges</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT_REJETE</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">contrats_rejetes</span><span class="p">,</span>
+<span class="w">       </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="p">)</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT_REJETE</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">total</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>contrats_charges</th>
+  <th>contrats_rejetes</th>
+  <th>total</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>29991</td>
+  <td>9</td>
+  <td>30000</td>
+</tr>
+</tbody>
+</table>
+</div><h2>Going further</h2><h3 id="GF1">GF1. Share of each region in the portfolio, with a running total</h3><p>Shows how concentrated the portfolio is: how many regions make up 80% of contracts.</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">par_region</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">region</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">   </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">region</span><span class="p">,</span>
+<span class="w">       </span><span class="n">nb_contrats</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">nb_contrats</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">nb_contrats</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">part_pct</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">nb_contrats</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_contrats</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">region</span><span class="p">)</span>
+<span class="w">             </span><span class="o">/</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">nb_contrats</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w">                      </span><span class="k">AS</span><span class="w"> </span><span class="n">part_cumulee_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">par_region</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_contrats</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>region</th>
+  <th>nb_contrats</th>
+  <th>part_pct</th>
+  <th>part_cumulee_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Île-de-France</td>
+  <td>13934</td>
+  <td>46.5</td>
+  <td>46.5</td>
+</tr>
+<tr>
+  <td>Provence-Alpes-Côte d'Azur</td>
+  <td>3258</td>
+  <td>10.9</td>
+  <td>57.3</td>
+</tr>
+<tr>
+  <td>Auvergne-Rhône-Alpes</td>
+  <td>2986</td>
+  <td>10</td>
+  <td>67.3</td>
+</tr>
+<tr>
+  <td>Nouvelle-Aquitaine</td>
+  <td>2122</td>
+  <td>7.1</td>
+  <td>74.4</td>
+</tr>
+<tr>
+  <td>Occitanie</td>
+  <td>1535</td>
+  <td>5.1</td>
+  <td>79.5</td>
+</tr>
+<tr>
+  <td>Pays de la Loire</td>
+  <td>1210</td>
+  <td>4</td>
+  <td>83.5</td>
+</tr>
+<tr>
+  <td>Hauts-de-France</td>
+  <td>1193</td>
+  <td>4</td>
+  <td>87.5</td>
+</tr>
+<tr>
+  <td>Bretagne</td>
+  <td>903</td>
+  <td>3</td>
+  <td>90.5</td>
+</tr>
+<tr>
+  <td>Normandie</td>
+  <td>879</td>
+  <td>2.9</td>
+  <td>93.4</td>
+</tr>
+<tr>
+  <td>Grand Est</td>
+  <td>713</td>
+  <td>2.4</td>
+  <td>95.8</td>
+</tr>
+<tr>
+  <td>Centre-Val de Loire</td>
+  <td>597</td>
+  <td>2</td>
+  <td>97.8</td>
+</tr>
+<tr>
+  <td>Bourgogne-Franche-Comté</td>
+  <td>276</td>
+  <td>0.9</td>
+  <td>98.7</td>
+</tr>
+<tr>
+  <td>Corse</td>
+  <td>250</td>
+  <td>0.8</td>
+  <td>99.5</td>
+</tr>
+<tr>
+  <td>Martinique</td>
+  <td>85</td>
+  <td>0.3</td>
+  <td>99.8</td>
+</tr>
+<tr>
+  <td>Guyane</td>
+  <td>36</td>
+  <td>0.1</td>
+  <td>100</td>
+</tr>
+<tr>
+  <td>La Réunion</td>
+  <td>14</td>
+  <td>0</td>
+  <td>100</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="GF2">GF2. Premium per square meter by department, ranked, for departments with enough contracts</h3><p>The average premium mostly reflects surfaces. The price per m2 compares like with like, and the minimum volume keeps small samples out of the ranking.</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">par_departement</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">           </span><span class="n">m</span><span class="p">.</span><span class="n">dep_nom</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                                               </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span><span class="p">,</span>
+<span class="w">           </span><span class="k">SUM</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Prix_cotisation_mensuel</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Surface</span><span class="p">)</span><span class="w">        </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Surface</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">0</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">dep_nom</span>
+<span class="w">    </span><span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">100</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">prix_m2</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rang</span><span class="p">,</span>
+<span class="w">       </span><span class="n">dep_nom</span><span class="w">                              </span><span class="k">AS</span><span class="w"> </span><span class="n">departement</span><span class="p">,</span>
+<span class="w">       </span><span class="n">nb_contrats</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">prix_m2</span><span class="p">,</span><span class="w"> </span><span class="mi">3</span><span class="p">)</span><span class="w">                    </span><span class="k">AS</span><span class="w"> </span><span class="n">cotisation_par_m2</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">par_departement</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">rang</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>rang</th>
+  <th>departement</th>
+  <th>nb_contrats</th>
+  <th>cotisation_par_m2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>Paris</td>
+  <td>5264</td>
+  <td>0.66</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>Val-de-Marne</td>
+  <td>318</td>
+  <td>0.31</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Val-d'Oise</td>
+  <td>1225</td>
+  <td>0.3</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>Essonne</td>
+  <td>1275</td>
+  <td>0.3</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>Yvelines</td>
+  <td>1706</td>
+  <td>0.3</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>Seine-et-Marne</td>
+  <td>3362</td>
+  <td>0.3</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>Hauts-de-Seine</td>
+  <td>524</td>
+  <td>0.29</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td>Seine-Saint-Denis</td>
+  <td>260</td>
+  <td>0.29</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td>Eure</td>
+  <td>194</td>
+  <td>0.26</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td>Eure-et-Loir</td>
+  <td>118</td>
+  <td>0.26</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="GF3">GF3. Uptake of the &quot;Integral&quot; formula by region, compared with the national rate</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">region</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">  </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_contrats</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Formule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Integral&#39;</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">part_integral_pct</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Formule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Integral&#39;</span><span class="p">)</span>
+<span class="w">             </span><span class="o">-</span><span class="w"> </span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="n">Formule</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Integral&#39;</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ecart_national_pts</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">100</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">part_integral_pct</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>region</th>
+  <th>nb_contrats</th>
+  <th>part_integral_pct</th>
+  <th>ecart_national_pts</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Centre-Val de Loire</td>
+  <td>597</td>
+  <td>52.1</td>
+  <td>2.7</td>
+</tr>
+<tr>
+  <td>Bourgogne-Franche-Comté</td>
+  <td>276</td>
+  <td>51.1</td>
+  <td>1.7</td>
+</tr>
+<tr>
+  <td>Hauts-de-France</td>
+  <td>1193</td>
+  <td>50.1</td>
+  <td>0.7</td>
+</tr>
+<tr>
+  <td>Provence-Alpes-Côte d'Azur</td>
+  <td>3258</td>
+  <td>50</td>
+  <td>0.6</td>
+</tr>
+<tr>
+  <td>Bretagne</td>
+  <td>903</td>
+  <td>49.8</td>
+  <td>0.4</td>
+</tr>
+<tr>
+  <td>Île-de-France</td>
+  <td>13934</td>
+  <td>49.4</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Occitanie</td>
+  <td>1535</td>
+  <td>49.4</td>
+  <td>0.1</td>
+</tr>
+<tr>
+  <td>Normandie</td>
+  <td>879</td>
+  <td>49.1</td>
+  <td>-0.2</td>
+</tr>
+<tr>
+  <td>Nouvelle-Aquitaine</td>
+  <td>2122</td>
+  <td>49</td>
+  <td>-0.4</td>
+</tr>
+<tr>
+  <td>Grand Est</td>
+  <td>713</td>
+  <td>48.9</td>
+  <td>-0.4</td>
+</tr>
+<tr>
+  <td>Auvergne-Rhône-Alpes</td>
+  <td>2986</td>
+  <td>48.9</td>
+  <td>-0.5</td>
+</tr>
+<tr>
+  <td>Pays de la Loire</td>
+  <td>1210</td>
+  <td>47.8</td>
+  <td>-1.6</td>
+</tr>
+<tr>
+  <td>Corse</td>
+  <td>250</td>
+  <td>46</td>
+  <td>-3.4</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="GF4">GF4. The most expensive contract of each region, with its gap to the regional average</h3><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">classement</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span><span class="w">                     </span><span class="k">AS</span><span class="w"> </span><span class="n">region</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">Contrat_ID</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">Type_local</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">Surface</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">Prix_cotisation_mensuel</span><span class="p">,</span>
+<span class="w">           </span><span class="k">AVG</span><span class="p">(</span><span class="k">c</span><span class="p">.</span><span class="n">Prix_cotisation_mensuel</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">moyenne_region</span><span class="p">,</span>
+<span class="w">           </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">reg_nom</span>
+<span class="w">                              </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Prix_cotisation_mensuel</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Contrat_ID</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rang</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">CONTRAT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">m</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">m</span><span class="p">.</span><span class="n">Code_dep_code_commune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">Code_dep_code_commune</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">region</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Contrat_ID</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Type_local</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Surface</span><span class="p">,</span>
+<span class="w">       </span><span class="n">Prix_cotisation_mensuel</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">Prix_cotisation_mensuel</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">moyenne_region</span><span class="p">,</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">fois_moyenne_region</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">classement</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">rang</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">Prix_cotisation_mensuel</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>region</th>
+  <th>Contrat_ID</th>
+  <th>Type_local</th>
+  <th>Surface</th>
+  <th>Prix_cotisation_mensuel</th>
+  <th>fois_moyenne_region</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Île-de-France</td>
+  <td>116489</td>
+  <td>Appartement</td>
+  <td>157</td>
+  <td>164</td>
+  <td>6.7</td>
+</tr>
+<tr>
+  <td>Provence-Alpes-Côte d'Azur</td>
+  <td>122505</td>
+  <td>Appartement</td>
+  <td>204</td>
+  <td>59</td>
+  <td>4</td>
+</tr>
+<tr>
+  <td>Nouvelle-Aquitaine</td>
+  <td>119244</td>
+  <td>Maison</td>
+  <td>263</td>
+  <td>56</td>
+  <td>3.8</td>
+</tr>
+<tr>
+  <td>Pays de la Loire</td>
+  <td>117521</td>
+  <td>Appartement</td>
+  <td>137</td>
+  <td>55</td>
+  <td>3.7</td>
+</tr>
+<tr>
+  <td>Auvergne-Rhône-Alpes</td>
+  <td>106591</td>
+  <td>Appartement</td>
+  <td>214</td>
+  <td>53</td>
+  <td>3.6</td>
+</tr>
+<tr>
+  <td>Corse</td>
+  <td>109797</td>
+  <td>Appartement</td>
+  <td>229</td>
+  <td>51</td>
+  <td>3.4</td>
+</tr>
+<tr>
+  <td>Occitanie</td>
+  <td>102298</td>
+  <td>Maison</td>
+  <td>206</td>
+  <td>49</td>
+  <td>3.3</td>
+</tr>
+<tr>
+  <td>Grand Est</td>
+  <td>109117</td>
+  <td>Maison</td>
+  <td>154</td>
+  <td>48</td>
+  <td>3.3</td>
+</tr>
+<tr>
+  <td>Normandie</td>
+  <td>122565</td>
+  <td>Maison</td>
+  <td>141</td>
+  <td>46</td>
+  <td>3.1</td>
+</tr>
+<tr>
+  <td>Hauts-de-France</td>
+  <td>127903</td>
+  <td>Maison</td>
+  <td>154</td>
+  <td>45</td>
+  <td>3.1</td>
+</tr>
+<tr>
+  <td>Bretagne</td>
+  <td>114253</td>
+  <td>Appartement</td>
+  <td>160</td>
+  <td>42</td>
+  <td>2.9</td>
+</tr>
+<tr>
+  <td>Centre-Val de Loire</td>
+  <td>124185</td>
+  <td>Maison</td>
+  <td>166</td>
+  <td>41</td>
+  <td>2.7</td>
+</tr>
+<tr>
+  <td>Bourgogne-Franche-Comté</td>
+  <td>103293</td>
+  <td>Appartement</td>
+  <td>133</td>
+  <td>37</td>
+  <td>2.5</td>
+</tr>
+<tr>
+  <td>Martinique</td>
+  <td>118996</td>
+  <td>Appartement</td>
+  <td>113</td>
+  <td>33</td>
+  <td>2.3</td>
+</tr>
+<tr>
+  <td>Guyane</td>
+  <td>120172</td>
+  <td>Appartement</td>
+  <td>97</td>
+  <td>31</td>
+  <td>2.2</td>
+</tr>
+<tr>
+  <td>La Réunion</td>
+  <td>128059</td>
+  <td>Appartement</td>
+  <td>62</td>
+  <td>26</td>
+  <td>1.5</td>
+</tr>
+</tbody>
+</table>
+</div></main><script>
+const b=document.querySelector('.nb-bar button');b.onclick=()=>{b.textContent=document.body.classList.toggle('sans-code')?'Afficher le code':'Masquer le code'};
+</script></body></html>

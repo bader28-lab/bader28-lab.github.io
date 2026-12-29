@@ -1,0 +1,2 @@
+dbt-1.webp	Schéma du pipeline dbt, des sources à la table finale
+dbt-2.webp	Résultats des tests dbt, tous réussis

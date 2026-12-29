@@ -1,0 +1,8 @@
+page-1.webp	Accueil du rapport
+page-2.webp	Vue du portefeuille
+page-3.webp	Vue par région
+page-4.webp	Vue par pays
+page-5.webp	Focus financier
+page-6.webp	Planning des projets
+page-7.webp	Mise à jour et modèle
+page-8.webp	Modèle de données

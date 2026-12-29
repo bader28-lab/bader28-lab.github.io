@@ -1,0 +1,1804 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Requêtes SQL | Ventes immobilières en France</title><meta name="description" content="SQL queries and results on French property sales."><link rel="canonical" href="https://bader.page/french-real-estate-sql-database/sql.html"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>
+:root{--accent:#ff3300;--ink:#111;--line:#e4e4e4;--bar:52px;--side:300px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif}
+.nb-bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:22px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);font:500 14px/1 -apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;overflow-x:auto}
+.nb-bar a{color:var(--ink);text-decoration:none;padding:19px 0 16px;border-bottom:3px solid transparent}.nb-bar .nom{font-weight:800}.nb-bar a:hover,.nb-bar a.on{border-color:var(--accent)}
+.nb-bar .avis{color:#666;font-weight:400}.nb-bar button{margin-left:auto;font:inherit;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.nb-bar button:hover{background:var(--ink);color:#fff}
+
+.nb-toc{position:fixed;top:var(--bar);left:0;bottom:0;width:var(--side);overflow-y:auto;padding:20px 16px 40px 24px;border-right:1px solid var(--line);background:#fafafa;font-size:13px;line-height:1.4}
+.nb-toc a{display:block;color:#444;text-decoration:none;padding:4px 8px;border-left:2px solid transparent}.nb-toc a:hover{border-color:var(--accent);background:#fff}.nb-toc b{display:block;margin:16px 0 4px;padding:0 8px}
+main{margin-left:var(--side);padding:calc(var(--bar) + 28px) 32px 90px}main>*{max-width:1040px;margin-left:auto;margin-right:auto}
+h1{font-size:2rem;line-height:1.2}h2{font-size:1.5rem;margin-top:64px;border-top:2px solid var(--ink);padding-top:18px}h3{font-size:1.1rem;line-height:1.4;margin-top:40px}
+.highlight{background:#f5f5f5;border:1px solid var(--line);padding:14px 16px;overflow-x:auto;font-size:13.5px;line-height:1.5}.highlight pre{margin:0}.tab{overflow-x:auto}
+table{border-collapse:collapse;font-size:14px;margin:12px 0;font-variant-numeric:tabular-nums}th,td{text-align:left;padding:6px 14px 6px 0;border-bottom:1px solid var(--line)}th{border-color:var(--ink)}.sans-code .highlight{display:none}
+@media(max-width:1000px){.nb-toc{display:none}main{margin-left:0;padding:calc(var(--bar) + 16px) 16px 60px}}
+pre { line-height: 125%; }
+td.linenos .normal { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+span.linenos { color: inherit; background-color: transparent; padding-left: 5px; padding-right: 5px; }
+td.linenos .special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+span.linenos.special { color: #000000; background-color: #ffffc0; padding-left: 5px; padding-right: 5px; }
+.highlight .hll { background-color: #ffffcc }
+.highlight { background: #f8f8f8; }
+.highlight .c { color: #3D7B7B; font-style: italic } /* Comment */
+.highlight .err { border: 1px solid #F00 } /* Error */
+.highlight .k { color: #008000; font-weight: bold } /* Keyword */
+.highlight .o { color: #666 } /* Operator */
+.highlight .ch { color: #3D7B7B; font-style: italic } /* Comment.Hashbang */
+.highlight .cm { color: #3D7B7B; font-style: italic } /* Comment.Multiline */
+.highlight .cp { color: #9C6500 } /* Comment.Preproc */
+.highlight .cpf { color: #3D7B7B; font-style: italic } /* Comment.PreprocFile */
+.highlight .c1 { color: #3D7B7B; font-style: italic } /* Comment.Single */
+.highlight .cs { color: #3D7B7B; font-style: italic } /* Comment.Special */
+.highlight .gd { color: #A00000 } /* Generic.Deleted */
+.highlight .ge { font-style: italic } /* Generic.Emph */
+.highlight .ges { font-weight: bold; font-style: italic } /* Generic.EmphStrong */
+.highlight .gr { color: #E40000 } /* Generic.Error */
+.highlight .gh { color: #000080; font-weight: bold } /* Generic.Heading */
+.highlight .gi { color: #008400 } /* Generic.Inserted */
+.highlight .go { color: #717171 } /* Generic.Output */
+.highlight .gp { color: #000080; font-weight: bold } /* Generic.Prompt */
+.highlight .gs { font-weight: bold } /* Generic.Strong */
+.highlight .gu { color: #800080; font-weight: bold } /* Generic.Subheading */
+.highlight .gt { color: #04D } /* Generic.Traceback */
+.highlight .kc { color: #008000; font-weight: bold } /* Keyword.Constant */
+.highlight .kd { color: #008000; font-weight: bold } /* Keyword.Declaration */
+.highlight .kn { color: #008000; font-weight: bold } /* Keyword.Namespace */
+.highlight .kp { color: #008000 } /* Keyword.Pseudo */
+.highlight .kr { color: #008000; font-weight: bold } /* Keyword.Reserved */
+.highlight .kt { color: #B00040 } /* Keyword.Type */
+.highlight .m { color: #666 } /* Literal.Number */
+.highlight .s { color: #BA2121 } /* Literal.String */
+.highlight .na { color: #687822 } /* Name.Attribute */
+.highlight .nb { color: #008000 } /* Name.Builtin */
+.highlight .nc { color: #00F; font-weight: bold } /* Name.Class */
+.highlight .no { color: #800 } /* Name.Constant */
+.highlight .nd { color: #A2F } /* Name.Decorator */
+.highlight .ni { color: #717171; font-weight: bold } /* Name.Entity */
+.highlight .ne { color: #CB3F38; font-weight: bold } /* Name.Exception */
+.highlight .nf { color: #00F } /* Name.Function */
+.highlight .nl { color: #767600 } /* Name.Label */
+.highlight .nn { color: #00F; font-weight: bold } /* Name.Namespace */
+.highlight .nt { color: #008000; font-weight: bold } /* Name.Tag */
+.highlight .nv { color: #19177C } /* Name.Variable */
+.highlight .ow { color: #A2F; font-weight: bold } /* Operator.Word */
+.highlight .w { color: #BBB } /* Text.Whitespace */
+.highlight .mb { color: #666 } /* Literal.Number.Bin */
+.highlight .mf { color: #666 } /* Literal.Number.Float */
+.highlight .mh { color: #666 } /* Literal.Number.Hex */
+.highlight .mi { color: #666 } /* Literal.Number.Integer */
+.highlight .mo { color: #666 } /* Literal.Number.Oct */
+.highlight .sa { color: #BA2121 } /* Literal.String.Affix */
+.highlight .sb { color: #BA2121 } /* Literal.String.Backtick */
+.highlight .sc { color: #BA2121 } /* Literal.String.Char */
+.highlight .dl { color: #BA2121 } /* Literal.String.Delimiter */
+.highlight .sd { color: #BA2121; font-style: italic } /* Literal.String.Doc */
+.highlight .s2 { color: #BA2121 } /* Literal.String.Double */
+.highlight .se { color: #AA5D1F; font-weight: bold } /* Literal.String.Escape */
+.highlight .sh { color: #BA2121 } /* Literal.String.Heredoc */
+.highlight .si { color: #A45A77; font-weight: bold } /* Literal.String.Interpol */
+.highlight .sx { color: #008000 } /* Literal.String.Other */
+.highlight .sr { color: #A45A77 } /* Literal.String.Regex */
+.highlight .s1 { color: #BA2121 } /* Literal.String.Single */
+.highlight .ss { color: #19177C } /* Literal.String.Symbol */
+.highlight .bp { color: #008000 } /* Name.Builtin.Pseudo */
+.highlight .fm { color: #00F } /* Name.Function.Magic */
+.highlight .vc { color: #19177C } /* Name.Variable.Class */
+.highlight .vg { color: #19177C } /* Name.Variable.Global */
+.highlight .vi { color: #19177C } /* Name.Variable.Instance */
+.highlight .vm { color: #19177C } /* Name.Variable.Magic */
+.highlight .il { color: #666 } /* Literal.Number.Integer.Long */</style></head>
+<body><nav class="nb-bar" aria-label="Navigation"><a class="nom" href="/">Bader B.</a><a href="./">Présentation</a><a href="sql.html" class=on aria-current=page>Requêtes SQL</a><a href="https://github.com/bader28-lab/french-real-estate-sql-database">GitHub</a><button type="button">Masquer le code</button></nav>
+<nav class="nb-toc" aria-label="Sommaire"><b>Business questions</b><a href="#Q1">Q1. Total number of apartments sold in the first half of 2020</a><a href="#Q2">Q2. Apartment sales by region in the first half of 2020</a><a href="#Q3">Q3. Share of apartment sales by number of rooms</a><a href="#Q4">Q4. The 10 departments with the highest price per square metre</a><a href="#Q5">Q5. Average price per square metre of a house in Ile-de-France</a><a href="#Q6">Q6. The 10 most expensive apartments, with region and surface</a><a href="#Q7">Q7. Change in the number of sales between the first and the second quarter of 2020</a><a href="#Q8">Q8. Regions ranked by price per square metre of apartments with more than 4 rooms</a><a href="#Q9">Q9. Communes with at least 50 sales in the first quarter of 2020</a><a href="#Q10">Q10. Difference in price per square metre between 2 room and 3 room apartments</a><a href="#Q11">Q11. Top 3 communes by average property value in departments 06, 13, 33, 59 and 69</a><a href="#Q12">Q12. The 20 communes with the most transactions per 1,000 inhabitants (over 10,000 inhabitants)</a><b>Data quality checks</b><a href="#DQ1">DQ1. Load reconciliation: rows per table, and rows refused by a constraint</a><a href="#DQ2">DQ2. Properties without a sale, or sold more than once (expected: none in this extract)</a><a href="#DQ3">DQ3. Sales outside the first half of 2020 (expected: none)</a><a href="#DQ4">DQ4. Missing values that matter for the analysis</a><a href="#DQ5">DQ5. Commune names shared by several communes that have sales: grouping by name merges them</a><a href="#DQ6">DQ6. Apartment prices per square metre outside a plausible range (500 to 30,000 euros)</a><a href="#DQ7">DQ7. Same value on the same day in the same commune, a sign of one transaction split over</a><b>Going further</b><a href="#GF1">GF1. Sales per month, change from the previous month and running total</a><a href="#GF2">GF2. Mean and median apartment price per square metre by department (at least 30 sales)</a><a href="#GF3">GF3. Q11 again, keeping only communes with at least 5 sales</a><a href="#GF4">GF4. Concentration of sales: how many communes make half of all transactions</a><a href="#GF5">GF5. Apartment price per square metre by decile, Ile-de-France against the rest of France</a></nav><main><h1>French real estate sales in SQL</h1><p>Every query with its result, on 34,169 sales from the first half of 2020 (DVF public data).</p><h2>Business questions</h2><h3 id="Q1">Q1. Total number of apartments sold in the first half of 2020</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_appartements_vendus</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">date_mutation</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2020-01-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2020-06-30&#39;</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_appartements_vendus</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>31378</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q2">Q2. Apartment sales by region in the first half of 2020</h3><p>Change: sorted by number of sales and share of the national total added</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_nom</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                                           </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">))</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">part_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w">     </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">DEPARTEMENT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">REGION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span><span class="w">      </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">reg_code</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">date_mutation</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2020-01-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2020-06-30&#39;</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_code</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_nom</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_ventes</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>reg_nom</th>
+  <th>nb_ventes</th>
+  <th>part_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Ile-de-France</td>
+  <td>13995</td>
+  <td>44.6</td>
+</tr>
+<tr>
+  <td>Provence-Alpes-Côte d'Azur</td>
+  <td>3649</td>
+  <td>11.63</td>
+</tr>
+<tr>
+  <td>Auvergne-Rhône-Alpes</td>
+  <td>3253</td>
+  <td>10.37</td>
+</tr>
+<tr>
+  <td>Nouvelle-Aquitaine</td>
+  <td>1932</td>
+  <td>6.16</td>
+</tr>
+<tr>
+  <td>Occitanie</td>
+  <td>1640</td>
+  <td>5.23</td>
+</tr>
+<tr>
+  <td>Pays de la Loire</td>
+  <td>1357</td>
+  <td>4.32</td>
+</tr>
+<tr>
+  <td>Hauts-de-France</td>
+  <td>1254</td>
+  <td>4</td>
+</tr>
+<tr>
+  <td>Grand Est</td>
+  <td>984</td>
+  <td>3.14</td>
+</tr>
+<tr>
+  <td>Bretagne</td>
+  <td>983</td>
+  <td>3.13</td>
+</tr>
+<tr>
+  <td>Normandie</td>
+  <td>862</td>
+  <td>2.75</td>
+</tr>
+<tr>
+  <td>Centre-Val de Loire</td>
+  <td>696</td>
+  <td>2.22</td>
+</tr>
+<tr>
+  <td>Bourgogne-Franche-Comté</td>
+  <td>376</td>
+  <td>1.2</td>
+</tr>
+<tr>
+  <td>Corse</td>
+  <td>223</td>
+  <td>0.71</td>
+</tr>
+<tr>
+  <td>Martinique</td>
+  <td>94</td>
+  <td>0.3</td>
+</tr>
+<tr>
+  <td>La Réunion</td>
+  <td>44</td>
+  <td>0.14</td>
+</tr>
+<tr>
+  <td>Guyane</td>
+  <td>34</td>
+  <td>0.11</td>
+</tr>
+<tr>
+  <td>Guadeloupe</td>
+  <td>2</td>
+  <td>0.01</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q3">Q3. Share of apartment sales by number of rooms</h3><p>Change: the national total comes from a window function instead of a repeated subquery</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">nb_pieces_principales</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                                           </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">))</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">part_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">date_mutation</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2020-01-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2020-06-30&#39;</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">nb_pieces_principales</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">nb_pieces_principales</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_pieces_principales</th>
+  <th>nb_ventes</th>
+  <th>part_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0</td>
+  <td>30</td>
+  <td>0.1</td>
+</tr>
+<tr>
+  <td>1</td>
+  <td>6739</td>
+  <td>21.48</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>9783</td>
+  <td>31.18</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>8966</td>
+  <td>28.57</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>4460</td>
+  <td>14.21</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>1114</td>
+  <td>3.55</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>204</td>
+  <td>0.65</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>54</td>
+  <td>0.17</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td>17</td>
+  <td>0.05</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td>8</td>
+  <td>0.03</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td>2</td>
+  <td>0.01</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td>1</td>
+  <td>0</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q4">Q4. The 10 departments with the highest price per square metre</h3><p>Change: the delivered query kept apartments only, the question covers every property. Grouped by department code (a name is not a key) and the number of sales shown, so a high average built on a handful of sales is visible</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">d</span><span class="p">.</span><span class="n">dep_nom</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">)</span><span class="w">                               </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_moyen</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w">     </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">DEPARTEMENT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_nom</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">prix_m2_moyen</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>dep_code</th>
+  <th>dep_nom</th>
+  <th>nb_ventes</th>
+  <th>prix_m2_moyen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>75</td>
+  <td>Paris</td>
+  <td>4840</td>
+  <td>12,129.39</td>
+</tr>
+<tr>
+  <td>92</td>
+  <td>Hauts-de-Seine</td>
+  <td>1813</td>
+  <td>7,415.28</td>
+</tr>
+<tr>
+  <td>94</td>
+  <td>Val-de-Marne</td>
+  <td>1926</td>
+  <td>5,398.78</td>
+</tr>
+<tr>
+  <td>06</td>
+  <td>Alpes-Maritimes</td>
+  <td>1343</td>
+  <td>4,685.25</td>
+</tr>
+<tr>
+  <td>93</td>
+  <td>Seine-Saint-Denis</td>
+  <td>1074</td>
+  <td>4,371.14</td>
+</tr>
+<tr>
+  <td>74</td>
+  <td>Haute-Savoie</td>
+  <td>364</td>
+  <td>4,149.56</td>
+</tr>
+<tr>
+  <td>78</td>
+  <td>Yvelines</td>
+  <td>1586</td>
+  <td>4,126.19</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>Rhône</td>
+  <td>1412</td>
+  <td>4,063.83</td>
+</tr>
+<tr>
+  <td>2A</td>
+  <td>Corse-du-Sud</td>
+  <td>245</td>
+  <td>3,921.65</td>
+</tr>
+<tr>
+  <td>33</td>
+  <td>Gironde</td>
+  <td>1239</td>
+  <td>3,838.74</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q5">Q5. Average price per square metre of a house in Ile-de-France</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">)</span><span class="w">                               </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_moyen</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w">     </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">DEPARTEMENT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Maison&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">reg_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;11&#39;</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_ventes</th>
+  <th>prix_m2_moyen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1059</td>
+  <td>3,997.71</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q6">Q6. The 10 most expensive apartments, with region and surface</h3><p>Change: commune and price per square metre added, which makes the outliers obvious: 9 million euros for 10 square metres is not a market price (see DQ6 and DQ7)</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="p">,</span>
+<span class="w">       </span><span class="n">r</span><span class="p">.</span><span class="n">reg_nom</span><span class="p">,</span>
+<span class="w">       </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">,</span>
+<span class="w">       </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="p">,</span>
+<span class="w">       </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w">     </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">DEPARTEMENT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">REGION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span><span class="w">      </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">reg_code</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>id_bien</th>
+  <th>reg_nom</th>
+  <th>nom_commune</th>
+  <th>surface_reelle_bati</th>
+  <th>valeur_fonciere</th>
+  <th>prix_m2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>30603</td>
+  <td>Ile-de-France</td>
+  <td>Paris 16e</td>
+  <td>10</td>
+  <td>9,000,000</td>
+  <td>900,000</td>
+</tr>
+<tr>
+  <td>5261</td>
+  <td>Ile-de-France</td>
+  <td>Corbeil-Essonnes</td>
+  <td>62</td>
+  <td>8,600,000</td>
+  <td>138,710</td>
+</tr>
+<tr>
+  <td>3625</td>
+  <td>Ile-de-France</td>
+  <td>Paris  7e</td>
+  <td>289</td>
+  <td>8,577,713</td>
+  <td>29,681</td>
+</tr>
+<tr>
+  <td>7602</td>
+  <td>Ile-de-France</td>
+  <td>Paris 17e</td>
+  <td>42</td>
+  <td>7,620,000</td>
+  <td>181,429</td>
+</tr>
+<tr>
+  <td>9988</td>
+  <td>Ile-de-France</td>
+  <td>Paris  6e</td>
+  <td>200</td>
+  <td>7,600,000</td>
+  <td>38,000</td>
+</tr>
+<tr>
+  <td>17823</td>
+  <td>Ile-de-France</td>
+  <td>Paris  1er</td>
+  <td>143</td>
+  <td>7,535,000</td>
+  <td>52,692</td>
+</tr>
+<tr>
+  <td>410</td>
+  <td>Ile-de-France</td>
+  <td>Paris 16e</td>
+  <td>357</td>
+  <td>7,420,000</td>
+  <td>20,784</td>
+</tr>
+<tr>
+  <td>16357</td>
+  <td>Ile-de-France</td>
+  <td>Paris 16e</td>
+  <td>241</td>
+  <td>7,200,000</td>
+  <td>29,876</td>
+</tr>
+<tr>
+  <td>1924</td>
+  <td>Ile-de-France</td>
+  <td>Paris  1er</td>
+  <td>310</td>
+  <td>7,050,000</td>
+  <td>22,742</td>
+</tr>
+<tr>
+  <td>19161</td>
+  <td>Ile-de-France</td>
+  <td>Paris  1er</td>
+  <td>76</td>
+  <td>6,600,000</td>
+  <td>86,842</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q7">Q7. Change in the number of sales between the first and the second quarter of 2020</h3><p>Change: each quarter is counted once in a CTE instead of repeating the same CASE three times</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">trimestres</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">SUM</span><span class="p">(</span><span class="n">date_mutation</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2020-01-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2020-03-31&#39;</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes_t1</span><span class="p">,</span>
+<span class="w">           </span><span class="k">SUM</span><span class="p">(</span><span class="n">date_mutation</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2020-04-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2020-06-30&#39;</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes_t2</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">nb_ventes_t1</span><span class="p">,</span>
+<span class="w">       </span><span class="n">nb_ventes_t2</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">nb_ventes_t2</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">nb_ventes_t1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">nb_ventes_t1</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">taux_evolution_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">trimestres</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nb_ventes_t1</th>
+  <th>nb_ventes_t2</th>
+  <th>taux_evolution_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>16776</td>
+  <td>17393</td>
+  <td>3.68</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q8">Q8. Regions ranked by price per square metre of apartments with more than 4 rooms</h3><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">prix_region</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_nom</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">)</span><span class="w">                               </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">           </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_moyen</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w">     </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">DEPARTEMENT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">REGION</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">r</span><span class="w">      </span><span class="k">ON</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">reg_code</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">      </span><span class="k">AND</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">nb_pieces_principales</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">4</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_code</span><span class="p">,</span><span class="w"> </span><span class="n">r</span><span class="p">.</span><span class="n">reg_nom</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">prix_m2_moyen</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rang</span><span class="p">,</span>
+<span class="w">       </span><span class="n">reg_nom</span><span class="p">,</span>
+<span class="w">       </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">prix_m2_moyen</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">prix_region</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">rang</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>rang</th>
+  <th>reg_nom</th>
+  <th>nb_ventes</th>
+  <th>prix_m2_moyen</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>Ile-de-France</td>
+  <td>684</td>
+  <td>8,015.09</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>La Réunion</td>
+  <td>2</td>
+  <td>3,659.83</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>Corse</td>
+  <td>5</td>
+  <td>3,046.47</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>Provence-Alpes-Côte d'Azur</td>
+  <td>117</td>
+  <td>3,005.24</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>Auvergne-Rhône-Alpes</td>
+  <td>185</td>
+  <td>2,768.87</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>Nouvelle-Aquitaine</td>
+  <td>68</td>
+  <td>2,510.18</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>Bretagne</td>
+  <td>37</td>
+  <td>2,271.86</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td>Hauts-de-France</td>
+  <td>40</td>
+  <td>2,203.61</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td>Pays de la Loire</td>
+  <td>54</td>
+  <td>2,186.72</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td>Occitanie</td>
+  <td>47</td>
+  <td>2,096.42</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td>Normandie</td>
+  <td>26</td>
+  <td>1,994.25</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td>Centre-Val de Loire</td>
+  <td>31</td>
+  <td>1,428.51</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>Grand Est</td>
+  <td>76</td>
+  <td>1,313.26</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td>Bourgogne-Franche-Comté</td>
+  <td>26</td>
+  <td>1,068.93</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td>Martinique</td>
+  <td>1</td>
+  <td>564.22</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q9">Q9. Communes with at least 50 sales in the first quarter of 2020</h3><p>Change: grouped by commune code. The delivered query grouped by name, which merges homonyms such as the two Bassens (Gironde and Savoie)</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span>
+<span class="w">       </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">date_mutation</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2020-01-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2020-03-31&#39;</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">50</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_ventes</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>id_codedep_codecommune</th>
+  <th>nom_commune</th>
+  <th>nb_ventes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>75117</td>
+  <td>Paris 17e</td>
+  <td>228</td>
+</tr>
+<tr>
+  <td>75115</td>
+  <td>Paris 15e</td>
+  <td>215</td>
+</tr>
+<tr>
+  <td>75118</td>
+  <td>Paris 18e</td>
+  <td>209</td>
+</tr>
+<tr>
+  <td>06088</td>
+  <td>Nice</td>
+  <td>173</td>
+</tr>
+<tr>
+  <td>75111</td>
+  <td>Paris 11e</td>
+  <td>169</td>
+</tr>
+<tr>
+  <td>75116</td>
+  <td>Paris 16e</td>
+  <td>165</td>
+</tr>
+<tr>
+  <td>33063</td>
+  <td>Bordeaux</td>
+  <td>157</td>
+</tr>
+<tr>
+  <td>75114</td>
+  <td>Paris 14e</td>
+  <td>146</td>
+</tr>
+<tr>
+  <td>75120</td>
+  <td>Paris 20e</td>
+  <td>127</td>
+</tr>
+<tr>
+  <td>44109</td>
+  <td>Nantes</td>
+  <td>119</td>
+</tr>
+<tr>
+  <td>75119</td>
+  <td>Paris 19e</td>
+  <td>116</td>
+</tr>
+<tr>
+  <td>75112</td>
+  <td>Paris 12e</td>
+  <td>110</td>
+</tr>
+<tr>
+  <td>75110</td>
+  <td>Paris 10e</td>
+  <td>109</td>
+</tr>
+<tr>
+  <td>38185</td>
+  <td>Grenoble</td>
+  <td>106</td>
+</tr>
+<tr>
+  <td>75109</td>
+  <td>Paris  9e</td>
+  <td>106</td>
+</tr>
+<tr>
+  <td>92012</td>
+  <td>Boulogne-Billancourt</td>
+  <td>99</td>
+</tr>
+<tr>
+  <td>75113</td>
+  <td>Paris 13e</td>
+  <td>94</td>
+</tr>
+<tr>
+  <td>75107</td>
+  <td>Paris  7e</td>
+  <td>87</td>
+</tr>
+<tr>
+  <td>75106</td>
+  <td>Paris  6e</td>
+  <td>86</td>
+</tr>
+<tr>
+  <td>92004</td>
+  <td>Asnières-sur-Seine</td>
+  <td>81</td>
+</tr>
+</tbody>
+</table>
+<p><em>48 rows, first 20 shown.</em></p>
+</div><h3 id="Q10">Q10. Difference in price per square metre between 2 room and 3 room apartments</h3><p>Change: one pass over the table with conditional averages instead of three subqueries. The delivered result (-13.04 %) was biased: the 18 sales without a value were stored as empty text, counted as 0 euro per square metre. With real NULLs the result is -13.13 %</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">prix_pieces</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">nb_pieces_principales</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">2</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_2p</span><span class="p">,</span>
+<span class="w">           </span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">nb_pieces_principales</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="mi">3</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="w"> </span><span class="k">END</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_3p</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">ROUND</span><span class="p">(</span><span class="n">prix_m2_2p</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">                                </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_2_pieces</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="n">prix_m2_3p</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w">                                </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_3_pieces</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">prix_m2_3p</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">prix_m2_2p</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">prix_m2_2p</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">difference_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">prix_pieces</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>prix_m2_2_pieces</th>
+  <th>prix_m2_3_pieces</th>
+  <th>difference_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>4,932.85</td>
+  <td>4,285.37</td>
+  <td>-13.13</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q11">Q11. Top 3 communes by average property value in departments 06, 13, 33, 59 and 69</h3><p>Change: grouped by commune code, and the number of sales shown: several leaders rest on one or two sales, which a median or a minimum number of sales would correct (see GF3)</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">moyennes_communes</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">)</span><span class="w">          </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">           </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">valeur_fonciere_moyenne</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;06&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;13&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;33&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;59&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;69&#39;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span>
+<span class="p">),</span>
+<span class="n">classement</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="p">,</span>
+<span class="w">           </span><span class="n">RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">dep_code</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">valeur_fonciere_moyenne</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rang</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">moyennes_communes</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">rang</span><span class="p">,</span><span class="w"> </span><span class="n">nom_commune</span><span class="p">,</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span><span class="w"> </span><span class="n">valeur_fonciere_moyenne</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">classement</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">rang</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">3</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">rang</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>dep_code</th>
+  <th>rang</th>
+  <th>nom_commune</th>
+  <th>nb_ventes</th>
+  <th>valeur_fonciere_moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>06</td>
+  <td>1</td>
+  <td>Saint-Jean-Cap-Ferrat</td>
+  <td>4</td>
+  <td>968,750</td>
+</tr>
+<tr>
+  <td>06</td>
+  <td>2</td>
+  <td>Eze</td>
+  <td>2</td>
+  <td>655,000</td>
+</tr>
+<tr>
+  <td>06</td>
+  <td>3</td>
+  <td>Mouans-Sartoux</td>
+  <td>8</td>
+  <td>476,898.1</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>1</td>
+  <td>Gignac-la-Nerthe</td>
+  <td>1</td>
+  <td>330,000</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>2</td>
+  <td>Saint-Savournin</td>
+  <td>2</td>
+  <td>314,425</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>3</td>
+  <td>Cassis</td>
+  <td>16</td>
+  <td>313,416.88</td>
+</tr>
+<tr>
+  <td>33</td>
+  <td>1</td>
+  <td>Lège-Cap-Ferret</td>
+  <td>22</td>
+  <td>549,500.64</td>
+</tr>
+<tr>
+  <td>33</td>
+  <td>2</td>
+  <td>Vayres</td>
+  <td>1</td>
+  <td>335,000</td>
+</tr>
+<tr>
+  <td>33</td>
+  <td>3</td>
+  <td>Arcachon</td>
+  <td>55</td>
+  <td>307,435.93</td>
+</tr>
+<tr>
+  <td>59</td>
+  <td>1</td>
+  <td>Bersée</td>
+  <td>1</td>
+  <td>433,202</td>
+</tr>
+<tr>
+  <td>59</td>
+  <td>2</td>
+  <td>Cysoing</td>
+  <td>1</td>
+  <td>408,550</td>
+</tr>
+<tr>
+  <td>59</td>
+  <td>3</td>
+  <td>Halluin</td>
+  <td>4</td>
+  <td>322,250</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>1</td>
+  <td>Ville-sur-Jarnioux</td>
+  <td>1</td>
+  <td>485,300</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>2</td>
+  <td>Lyon 2e</td>
+  <td>69</td>
+  <td>455,217.27</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>3</td>
+  <td>Lyon 6e</td>
+  <td>32</td>
+  <td>426,968.25</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="Q12">Q12. The 20 communes with the most transactions per 1,000 inhabitants (over 10,000 inhabitants)</h3><p>Change: grouped by commune code instead of name and population</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">transactions</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">ptot</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_transactions</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">ptot</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">10000</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">ptot</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">nom_commune</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ptot</span><span class="p">,</span>
+<span class="w">       </span><span class="n">nb_transactions</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">1000</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="n">nb_transactions</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">ptot</span><span class="p">,</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">transactions_pour_1000_hab</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">transactions</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">transactions_pour_1000_hab</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">20</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nom_commune</th>
+  <th>ptot</th>
+  <th>nb_transactions</th>
+  <th>transactions_pour_1000_hab</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Paris  2e</td>
+  <td>21735</td>
+  <td>127</td>
+  <td>5.84</td>
+</tr>
+<tr>
+  <td>Paris  1er</td>
+  <td>16055</td>
+  <td>79</td>
+  <td>4.92</td>
+</tr>
+<tr>
+  <td>Paris  3e</td>
+  <td>34306</td>
+  <td>161</td>
+  <td>4.69</td>
+</tr>
+<tr>
+  <td>Arcachon</td>
+  <td>11898</td>
+  <td>55</td>
+  <td>4.62</td>
+</tr>
+<tr>
+  <td>La Baule-Escoublac</td>
+  <td>16797</td>
+  <td>77</td>
+  <td>4.58</td>
+</tr>
+<tr>
+  <td>Paris  4e</td>
+  <td>29390</td>
+  <td>120</td>
+  <td>4.08</td>
+</tr>
+<tr>
+  <td>Roquebrune-Cap-Martin</td>
+  <td>13041</td>
+  <td>52</td>
+  <td>3.99</td>
+</tr>
+<tr>
+  <td>Paris  8e</td>
+  <td>36250</td>
+  <td>139</td>
+  <td>3.83</td>
+</tr>
+<tr>
+  <td>Sanary-sur-Mer</td>
+  <td>17160</td>
+  <td>60</td>
+  <td>3.5</td>
+</tr>
+<tr>
+  <td>Paris  9e</td>
+  <td>60563</td>
+  <td>208</td>
+  <td>3.43</td>
+</tr>
+<tr>
+  <td>La Londe-les-Maures</td>
+  <td>10776</td>
+  <td>37</td>
+  <td>3.43</td>
+</tr>
+<tr>
+  <td>Paris  6e</td>
+  <td>41171</td>
+  <td>139</td>
+  <td>3.38</td>
+</tr>
+<tr>
+  <td>Saint-Cyr-sur-Mer</td>
+  <td>11725</td>
+  <td>38</td>
+  <td>3.24</td>
+</tr>
+<tr>
+  <td>Chantilly</td>
+  <td>11178</td>
+  <td>35</td>
+  <td>3.13</td>
+</tr>
+<tr>
+  <td>Pornichet</td>
+  <td>11440</td>
+  <td>35</td>
+  <td>3.06</td>
+</tr>
+<tr>
+  <td>Saint-Mandé</td>
+  <td>22576</td>
+  <td>69</td>
+  <td>3.06</td>
+</tr>
+<tr>
+  <td>Paris 10e</td>
+  <td>86863</td>
+  <td>264</td>
+  <td>3.04</td>
+</tr>
+<tr>
+  <td>Menton</td>
+  <td>30981</td>
+  <td>91</td>
+  <td>2.94</td>
+</tr>
+<tr>
+  <td>Saint-Hilaire-de-Riez</td>
+  <td>11501</td>
+  <td>33</td>
+  <td>2.87</td>
+</tr>
+<tr>
+  <td>Vincennes</td>
+  <td>50230</td>
+  <td>141</td>
+  <td>2.81</td>
+</tr>
+</tbody>
+</table>
+</div><h2>Data quality checks</h2><h3 id="DQ1">DQ1. Load reconciliation: rows per table, and rows refused by a constraint</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;REGION&#39;</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">table_cible</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_lignes</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">REGION</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;DEPARTEMENT&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">DEPARTEMENT</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;COMMUNE&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">COMMUNE</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;BIEN&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">BIEN</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;VENTE&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span><span class="w"> </span><span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;LIGNE_REJETEE&#39;</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">LIGNE_REJETEE</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>table_cible</th>
+  <th>nb_lignes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>REGION</td>
+  <td>19</td>
+</tr>
+<tr>
+  <td>DEPARTEMENT</td>
+  <td>109</td>
+</tr>
+<tr>
+  <td>COMMUNE</td>
+  <td>38916</td>
+</tr>
+<tr>
+  <td>BIEN</td>
+  <td>34169</td>
+</tr>
+<tr>
+  <td>VENTE</td>
+  <td>34169</td>
+</tr>
+<tr>
+  <td>LIGNE_REJETEE</td>
+  <td>0</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="DQ2">DQ2. Properties without a sale, or sold more than once (expected: none in this extract)</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">id_vente</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span>
+<span class="k">LEFT</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">id_vente</span><span class="p">)</span><span class="w"> </span><span class="o">&lt;&gt;</span><span class="w"> </span><span class="mi">1</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>id_bien</th>
+  <th>nb_ventes</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p><em>No rows: the check passes.</em></p>
+</div><h3 id="DQ3">DQ3. Sales outside the first half of 2020 (expected: none)</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">id_vente</span><span class="p">,</span><span class="w"> </span><span class="n">date_mutation</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">date_mutation</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">BETWEEN</span><span class="w"> </span><span class="s1">&#39;2020-01-01&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="s1">&#39;2020-06-30&#39;</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>id_vente</th>
+  <th>date_mutation</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p><em>No rows: the check passes.</em></p>
+</div><h3 id="DQ4">DQ4. Missing values that matter for the analysis</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;VENTE sans valeur fonciere&#39;</span><span class="w">          </span><span class="k">AS</span><span class="w"> </span><span class="n">controle</span><span class="p">,</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_lignes</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">WHERE</span><span class="w"> </span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;Communes vendues sans population&#39;</span><span class="p">,</span><span class="w">   </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">)</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">ptot</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span>
+<span class="k">UNION</span><span class="w"> </span><span class="k">ALL</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="s1">&#39;Communes vendues sans code postal&#39;</span><span class="p">,</span><span class="w">  </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">)</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">code_postal</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NULL</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>controle</th>
+  <th>nb_lignes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>VENTE sans valeur fonciere</td>
+  <td>18</td>
+</tr>
+<tr>
+  <td>Communes vendues sans population</td>
+  <td>0</td>
+</tr>
+<tr>
+  <td>Communes vendues sans code postal</td>
+  <td>0</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="DQ5">DQ5. Commune names shared by several communes that have sales: grouping by name merges them</h3><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">)</span><span class="w">                         </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_communes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">GROUP_CONCAT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="p">)</span><span class="w">                                </span><span class="k">AS</span><span class="w"> </span><span class="n">departements</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="k">DISTINCT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>nom_commune</th>
+  <th>nb_communes</th>
+  <th>departements</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Bassens</td>
+  <td>2</td>
+  <td>33,73</td>
+</tr>
+<tr>
+  <td>Chessy</td>
+  <td>2</td>
+  <td>69,77</td>
+</tr>
+<tr>
+  <td>Grigny</td>
+  <td>2</td>
+  <td>69,91</td>
+</tr>
+<tr>
+  <td>La Trinité</td>
+  <td>2</td>
+  <td>06,972</td>
+</tr>
+<tr>
+  <td>Les Angles</td>
+  <td>2</td>
+  <td>30,66</td>
+</tr>
+<tr>
+  <td>Les Forges</td>
+  <td>2</td>
+  <td>79,88</td>
+</tr>
+<tr>
+  <td>Montpeyroux</td>
+  <td>2</td>
+  <td>34,63</td>
+</tr>
+<tr>
+  <td>Périgny</td>
+  <td>2</td>
+  <td>17,94</td>
+</tr>
+<tr>
+  <td>Saint-Denis</td>
+  <td>2</td>
+  <td>93,974</td>
+</tr>
+<tr>
+  <td>Saint-Joseph</td>
+  <td>2</td>
+  <td>42,972</td>
+</tr>
+<tr>
+  <td>Saint-Martin-des-Champs</td>
+  <td>2</td>
+  <td>29,78</td>
+</tr>
+<tr>
+  <td>Saint-Nazaire</td>
+  <td>2</td>
+  <td>30,44</td>
+</tr>
+<tr>
+  <td>Saint-Sauveur</td>
+  <td>2</td>
+  <td>05,70</td>
+</tr>
+<tr>
+  <td>Saint-Vallier</td>
+  <td>2</td>
+  <td>26,71</td>
+</tr>
+<tr>
+  <td>Thoiry</td>
+  <td>2</td>
+  <td>01,78</td>
+</tr>
+<tr>
+  <td>Vernouillet</td>
+  <td>2</td>
+  <td>28,78</td>
+</tr>
+<tr>
+  <td>Vinay</td>
+  <td>2</td>
+  <td>38,51</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="DQ6">DQ6. Apartment prices per square metre outside a plausible range (500 to 30,000 euros)</h3><p>DVF gives the value of the whole transaction. When a transaction also covers properties that are not in this extract (commercial premises, outbuildings), the full price lands on the surface of the one apartment kept</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">&#39;moins de 500&#39;</span>
+<span class="w">            </span><span class="k">ELSE</span><span class="w"> </span><span class="s1">&#39;plus de 30 000&#39;</span><span class="w"> </span><span class="k">END</span><span class="w">                   </span><span class="k">AS</span><span class="w"> </span><span class="n">tranche</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                                         </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="k">SELECT</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v2</span><span class="w"> </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b2</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b2</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v2</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">                                 </span><span class="k">WHERE</span><span class="w"> </span><span class="n">b2</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span><span class="w"> </span><span class="k">AND</span><span class="w"> </span><span class="n">v2</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">part_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">  </span><span class="k">AND</span><span class="w"> </span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="w"> </span><span class="o">&lt;</span><span class="w"> </span><span class="mi">500</span><span class="w"> </span><span class="k">OR</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">30000</span><span class="p">)</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">tranche</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>tranche</th>
+  <th>nb_ventes</th>
+  <th>part_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>moins de 500</td>
+  <td>153</td>
+  <td>0.49</td>
+</tr>
+<tr>
+  <td>plus de 30 000</td>
+  <td>72</td>
+  <td>0.23</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="DQ7">DQ7. Same value on the same day in the same commune, a sign of one transaction split over</h3><p>several rows (expected: none). It passes, so the outliers of DQ6 cannot be explained from this extract alone: the full DVF file would be needed</p><div class="highlight"><pre><span></span><span class="k">SELECT</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">date_mutation</span><span class="p">,</span>
+<span class="w">       </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span>
+<span class="w">       </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">,</span>
+<span class="w">       </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_biens</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">date_mutation</span><span class="p">,</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span>
+<span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;</span><span class="w"> </span><span class="mi">1</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_biens</span><span class="w"> </span><span class="k">DESC</span><span class="p">,</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">DESC</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>date_mutation</th>
+  <th>id_codedep_codecommune</th>
+  <th>valeur_fonciere</th>
+  <th>nb_biens</th>
+</tr>
+</thead>
+<tbody>
+</tbody>
+</table>
+<p><em>No rows: the check passes.</em></p>
+</div><h2>Going further</h2><h3 id="GF1">GF1. Sales per month, change from the previous month and running total</h3><p>The first lockdown (17 March to 11 May 2020) shows in the monthly series, while the quarterly comparison of Q7 hides it</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">mois</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">strftime</span><span class="p">(</span><span class="s1">&#39;%Y-%m&#39;</span><span class="p">,</span><span class="w"> </span><span class="n">date_mutation</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">mois</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">                         </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mois</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">mois</span><span class="p">,</span>
+<span class="w">       </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="p">(</span><span class="n">nb_ventes</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">LAG</span><span class="p">(</span><span class="n">nb_ventes</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mois</span><span class="p">))</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">LAG</span><span class="p">(</span><span class="n">nb_ventes</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mois</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">evolution_pct</span><span class="p">,</span>
+<span class="w">       </span><span class="k">SUM</span><span class="p">(</span><span class="n">nb_ventes</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mois</span><span class="p">)</span><span class="w">                                                                        </span><span class="k">AS</span><span class="w"> </span><span class="n">cumul_ventes</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">mois</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">mois</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>mois</th>
+  <th>nb_ventes</th>
+  <th>evolution_pct</th>
+  <th>cumul_ventes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>2020-01</td>
+  <td>6314</td>
+  <td></td>
+  <td>6314</td>
+</tr>
+<tr>
+  <td>2020-02</td>
+  <td>6144</td>
+  <td>-2.7</td>
+  <td>12458</td>
+</tr>
+<tr>
+  <td>2020-03</td>
+  <td>4318</td>
+  <td>-29.7</td>
+  <td>16776</td>
+</tr>
+<tr>
+  <td>2020-04</td>
+  <td>2611</td>
+  <td>-39.5</td>
+  <td>19387</td>
+</tr>
+<tr>
+  <td>2020-05</td>
+  <td>7358</td>
+  <td>181.8</td>
+  <td>26745</td>
+</tr>
+<tr>
+  <td>2020-06</td>
+  <td>7424</td>
+  <td>0.9</td>
+  <td>34169</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="GF2">GF2. Mean and median apartment price per square metre by department (at least 30 sales)</h3><p>The mean of Q4 is pulled up by the outliers of DQ6; the median is not</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">prix</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">           </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2</span><span class="p">,</span>
+<span class="w">           </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rn</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">     </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="p">)</span><span class="w">                                                     </span><span class="k">AS</span><span class="w"> </span><span class="n">n</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">      </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">       </span><span class="n">d</span><span class="p">.</span><span class="n">dep_nom</span><span class="p">,</span>
+<span class="w">       </span><span class="n">p</span><span class="p">.</span><span class="n">n</span><span class="w">                                                      </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">prix_m2</span><span class="p">))</span><span class="w">                                    </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_moyen</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">rn</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">((</span><span class="n">p</span><span class="p">.</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">,</span><span class="w"> </span><span class="p">(</span><span class="n">p</span><span class="p">.</span><span class="n">n</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">prix_m2</span><span class="w"> </span><span class="k">END</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2_median</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">prix</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">p</span>
+<span class="k">JOIN</span><span class="w"> </span><span class="n">DEPARTEMENT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">n</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">30</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_nom</span><span class="p">,</span><span class="w"> </span><span class="n">p</span><span class="p">.</span><span class="n">n</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">prix_m2_median</span><span class="w"> </span><span class="k">DESC</span>
+<span class="k">LIMIT</span><span class="w"> </span><span class="mi">10</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>dep_code</th>
+  <th>dep_nom</th>
+  <th>nb_ventes</th>
+  <th>prix_m2_moyen</th>
+  <th>prix_m2_median</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>75</td>
+  <td>Paris</td>
+  <td>4835</td>
+  <td>12,125</td>
+  <td>11,071</td>
+</tr>
+<tr>
+  <td>92</td>
+  <td>Hauts-de-Seine</td>
+  <td>1760</td>
+  <td>7,380</td>
+  <td>6,956</td>
+</tr>
+<tr>
+  <td>94</td>
+  <td>Val-de-Marne</td>
+  <td>1786</td>
+  <td>5,458</td>
+  <td>4,929</td>
+</tr>
+<tr>
+  <td>06</td>
+  <td>Alpes-Maritimes</td>
+  <td>1262</td>
+  <td>4,646</td>
+  <td>4,158</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>Rhône</td>
+  <td>1341</td>
+  <td>4,070</td>
+  <td>3,886</td>
+</tr>
+<tr>
+  <td>93</td>
+  <td>Seine-Saint-Denis</td>
+  <td>996</td>
+  <td>4,376</td>
+  <td>3,862</td>
+</tr>
+<tr>
+  <td>78</td>
+  <td>Yvelines</td>
+  <td>1386</td>
+  <td>4,100</td>
+  <td>3,824</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td>Charente-Maritime</td>
+  <td>89</td>
+  <td>3,715</td>
+  <td>3,774</td>
+</tr>
+<tr>
+  <td>74</td>
+  <td>Haute-Savoie</td>
+  <td>349</td>
+  <td>4,109</td>
+  <td>3,636</td>
+</tr>
+<tr>
+  <td>2A</td>
+  <td>Corse-du-Sud</td>
+  <td>218</td>
+  <td>3,806</td>
+  <td>3,571</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="GF3">GF3. Q11 again, keeping only communes with at least 5 sales</h3><p>7 of the 15 delivered leaders rested on one or two sales</p><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">moyennes_communes</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span>
+<span class="w">           </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">)</span><span class="w">          </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">           </span><span class="n">ROUND</span><span class="p">(</span><span class="k">AVG</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">),</span><span class="w"> </span><span class="mi">2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">valeur_fonciere_moyenne</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">    </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="k">IN</span><span class="w"> </span><span class="p">(</span><span class="s1">&#39;06&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;13&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;33&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;59&#39;</span><span class="p">,</span><span class="w"> </span><span class="s1">&#39;69&#39;</span><span class="p">)</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">nom_commune</span>
+<span class="w">    </span><span class="k">HAVING</span><span class="w"> </span><span class="k">COUNT</span><span class="p">(</span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="p">)</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="mi">5</span>
+<span class="p">),</span>
+<span class="n">classement</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="o">*</span><span class="p">,</span>
+<span class="w">           </span><span class="n">RANK</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">dep_code</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">valeur_fonciere_moyenne</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">rang</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">moyennes_communes</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">rang</span><span class="p">,</span><span class="w"> </span><span class="n">nom_commune</span><span class="p">,</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span><span class="w"> </span><span class="n">valeur_fonciere_moyenne</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">classement</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">rang</span><span class="w"> </span><span class="o">&lt;=</span><span class="w"> </span><span class="mi">3</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">dep_code</span><span class="p">,</span><span class="w"> </span><span class="n">rang</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>dep_code</th>
+  <th>rang</th>
+  <th>nom_commune</th>
+  <th>nb_ventes</th>
+  <th>valeur_fonciere_moyenne</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>06</td>
+  <td>1</td>
+  <td>Mouans-Sartoux</td>
+  <td>8</td>
+  <td>476,898.1</td>
+</tr>
+<tr>
+  <td>06</td>
+  <td>2</td>
+  <td>Villefranche-sur-Mer</td>
+  <td>20</td>
+  <td>448,052.5</td>
+</tr>
+<tr>
+  <td>06</td>
+  <td>3</td>
+  <td>La Roquette-sur-Siagne</td>
+  <td>8</td>
+  <td>428,538.88</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>1</td>
+  <td>Cassis</td>
+  <td>16</td>
+  <td>313,416.88</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>2</td>
+  <td>Allauch</td>
+  <td>18</td>
+  <td>224,501.11</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>3</td>
+  <td>Plan-de-Cuques</td>
+  <td>7</td>
+  <td>219,648.57</td>
+</tr>
+<tr>
+  <td>33</td>
+  <td>1</td>
+  <td>Lège-Cap-Ferret</td>
+  <td>22</td>
+  <td>549,500.64</td>
+</tr>
+<tr>
+  <td>33</td>
+  <td>2</td>
+  <td>Arcachon</td>
+  <td>55</td>
+  <td>307,435.93</td>
+</tr>
+<tr>
+  <td>33</td>
+  <td>3</td>
+  <td>La Teste-de-Buch</td>
+  <td>20</td>
+  <td>263,381.7</td>
+</tr>
+<tr>
+  <td>59</td>
+  <td>1</td>
+  <td>Mouvaux</td>
+  <td>9</td>
+  <td>299,232.22</td>
+</tr>
+<tr>
+  <td>59</td>
+  <td>2</td>
+  <td>Lille</td>
+  <td>163</td>
+  <td>206,779.14</td>
+</tr>
+<tr>
+  <td>59</td>
+  <td>3</td>
+  <td>La Madeleine</td>
+  <td>35</td>
+  <td>200,915.94</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>1</td>
+  <td>Lyon 2e</td>
+  <td>69</td>
+  <td>455,217.27</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>2</td>
+  <td>Lyon 6e</td>
+  <td>32</td>
+  <td>426,968.25</td>
+</tr>
+<tr>
+  <td>69</td>
+  <td>3</td>
+  <td>Collonges-au-Mont-d'Or</td>
+  <td>6</td>
+  <td>414,816.67</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="GF4">GF4. Concentration of sales: how many communes make half of all transactions</h3><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">ventes_commune</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_ventes</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="p">),</span>
+<span class="n">cumul</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="n">nb_ventes</span><span class="p">,</span>
+<span class="w">           </span><span class="n">ROW_NUMBER</span><span class="p">()</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_ventes</span><span class="w"> </span><span class="k">DESC</span><span class="p">)</span><span class="w">                       </span><span class="k">AS</span><span class="w"> </span><span class="n">rang</span><span class="p">,</span>
+<span class="w">           </span><span class="k">SUM</span><span class="p">(</span><span class="n">nb_ventes</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">nb_ventes</span><span class="w"> </span><span class="k">DESC</span><span class="w"> </span><span class="k">ROWS</span><span class="w"> </span><span class="n">UNBOUNDED</span><span class="w"> </span><span class="n">PRECEDING</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">ventes_cumulees</span><span class="p">,</span>
+<span class="w">           </span><span class="k">SUM</span><span class="p">(</span><span class="n">nb_ventes</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">()</span><span class="w">                                             </span><span class="k">AS</span><span class="w"> </span><span class="n">total_ventes</span><span class="p">,</span>
+<span class="w">           </span><span class="k">COUNT</span><span class="p">(</span><span class="o">*</span><span class="p">)</span><span class="w">       </span><span class="n">OVER</span><span class="w"> </span><span class="p">()</span><span class="w">                                             </span><span class="k">AS</span><span class="w"> </span><span class="n">nb_communes</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">ventes_commune</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="k">MIN</span><span class="p">(</span><span class="n">rang</span><span class="p">)</span><span class="w">                                 </span><span class="k">AS</span><span class="w"> </span><span class="n">communes_pour_50_pct_des_ventes</span><span class="p">,</span>
+<span class="w">       </span><span class="k">MAX</span><span class="p">(</span><span class="n">nb_communes</span><span class="p">)</span><span class="w">                          </span><span class="k">AS</span><span class="w"> </span><span class="n">communes_avec_au_moins_une_vente</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="mi">100</span><span class="p">.</span><span class="mi">0</span><span class="w"> </span><span class="o">*</span><span class="w"> </span><span class="k">MIN</span><span class="p">(</span><span class="n">rang</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="k">MAX</span><span class="p">(</span><span class="n">nb_communes</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">part_des_communes_pct</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">cumul</span>
+<span class="k">WHERE</span><span class="w"> </span><span class="n">ventes_cumulees</span><span class="w"> </span><span class="o">&gt;=</span><span class="w"> </span><span class="n">total_ventes</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="mi">2</span><span class="p">.</span><span class="mi">0</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>communes_pour_50_pct_des_ventes</th>
+  <th>communes_avec_au_moins_une_vente</th>
+  <th>part_des_communes_pct</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>166</td>
+  <td>3125</td>
+  <td>5.3</td>
+</tr>
+</tbody>
+</table>
+</div><h3 id="GF5">GF5. Apartment price per square metre by decile, Ile-de-France against the rest of France</h3><div class="highlight"><pre><span></span><span class="k">WITH</span><span class="w"> </span><span class="n">prix</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">reg_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;11&#39;</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="s1">&#39;Ile-de-France&#39;</span><span class="w"> </span><span class="k">ELSE</span><span class="w"> </span><span class="s1">&#39;Hors Ile-de-France&#39;</span><span class="w"> </span><span class="k">END</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">zone</span><span class="p">,</span>
+<span class="w">           </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">surface_reelle_bati</span><span class="w">                                       </span><span class="k">AS</span><span class="w"> </span><span class="n">prix_m2</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">VENTE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">v</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">BIEN</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">b</span><span class="w">        </span><span class="k">ON</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_bien</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">id_bien</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">COMMUNE</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="k">c</span><span class="w">     </span><span class="k">ON</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">id_codedep_codecommune</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">id_codedep_codecommune</span>
+<span class="w">    </span><span class="k">JOIN</span><span class="w"> </span><span class="n">DEPARTEMENT</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">d</span><span class="w"> </span><span class="k">ON</span><span class="w"> </span><span class="n">d</span><span class="p">.</span><span class="n">dep_code</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="k">c</span><span class="p">.</span><span class="n">dep_code</span>
+<span class="w">    </span><span class="k">WHERE</span><span class="w"> </span><span class="n">b</span><span class="p">.</span><span class="n">type_local</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Appartement&#39;</span>
+<span class="w">      </span><span class="k">AND</span><span class="w"> </span><span class="n">v</span><span class="p">.</span><span class="n">valeur_fonciere</span><span class="w"> </span><span class="k">IS</span><span class="w"> </span><span class="k">NOT</span><span class="w"> </span><span class="k">NULL</span>
+<span class="p">),</span>
+<span class="n">deciles</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="p">(</span>
+<span class="w">    </span><span class="k">SELECT</span><span class="w"> </span><span class="k">zone</span><span class="p">,</span>
+<span class="w">           </span><span class="n">prix_m2</span><span class="p">,</span>
+<span class="w">           </span><span class="n">NTILE</span><span class="p">(</span><span class="mi">10</span><span class="p">)</span><span class="w"> </span><span class="n">OVER</span><span class="w"> </span><span class="p">(</span><span class="n">PARTITION</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="k">zone</span><span class="w"> </span><span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">prix_m2</span><span class="p">)</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">decile</span>
+<span class="w">    </span><span class="k">FROM</span><span class="w"> </span><span class="n">prix</span>
+<span class="p">)</span>
+<span class="k">SELECT</span><span class="w"> </span><span class="n">decile</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">MAX</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="k">zone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Ile-de-France&#39;</span><span class="w">      </span><span class="k">THEN</span><span class="w"> </span><span class="n">prix_m2</span><span class="w"> </span><span class="k">END</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">borne_haute_idf</span><span class="p">,</span>
+<span class="w">       </span><span class="n">ROUND</span><span class="p">(</span><span class="k">MAX</span><span class="p">(</span><span class="k">CASE</span><span class="w"> </span><span class="k">WHEN</span><span class="w"> </span><span class="k">zone</span><span class="w"> </span><span class="o">=</span><span class="w"> </span><span class="s1">&#39;Hors Ile-de-France&#39;</span><span class="w"> </span><span class="k">THEN</span><span class="w"> </span><span class="n">prix_m2</span><span class="w"> </span><span class="k">END</span><span class="p">))</span><span class="w"> </span><span class="k">AS</span><span class="w"> </span><span class="n">borne_haute_hors_idf</span>
+<span class="k">FROM</span><span class="w"> </span><span class="n">deciles</span>
+<span class="k">GROUP</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">decile</span>
+<span class="k">ORDER</span><span class="w"> </span><span class="k">BY</span><span class="w"> </span><span class="n">decile</span><span class="p">;</span>
+</pre></div>
+<div class="tab"><table>
+<thead>
+<tr>
+  <th>decile</th>
+  <th>borne_haute_idf</th>
+  <th>borne_haute_hors_idf</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>2,500</td>
+  <td>1,116</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>3,120</td>
+  <td>1,481</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>3,717</td>
+  <td>1,821</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>4,549</td>
+  <td>2,153</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>5,810</td>
+  <td>2,507</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>7,545</td>
+  <td>2,923</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>9,382</td>
+  <td>3,417</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td>10,888</td>
+  <td>4,058</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td>12,697</td>
+  <td>5,079</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td>900,000</td>
+  <td>80,833</td>
+</tr>
+</tbody>
+</table>
+</div></main><script>
+const b=document.querySelector('.nb-bar button');b.onclick=()=>{b.textContent=document.body.classList.toggle('sans-code')?'Afficher le code':'Masquer le code'};
+</script></body></html>

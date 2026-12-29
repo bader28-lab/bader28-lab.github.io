@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rapport Power BI | Pilotage de portefeuille projets</title><meta name="description" content="Les pages du rapport Power BI : portefeuille, régions, pays, finances et planning."><link rel="canonical" href="https://bader.page/project-portfolio-powerbi-dashboard/"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>
+:root{--accent:#ff3300;--ink:#111;--line:#e4e4e4;--bar:52px;--side:300px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif}
+.nb-bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:22px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);font:500 14px/1 -apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;overflow-x:auto}
+.nb-bar a{color:var(--ink);text-decoration:none;padding:19px 0 16px;border-bottom:3px solid transparent}.nb-bar .nom{font-weight:800}.nb-bar a:hover,.nb-bar a.on{border-color:var(--accent)}
+.nb-bar .avis{color:#666;font-weight:400}.nb-bar button{margin-left:auto;font:inherit;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.nb-bar button:hover{background:var(--ink);color:#fff}
+
+.slides{position:fixed;inset:var(--bar) 0 0 0;overflow-y:auto;scroll-snap-type:y mandatory;background:#fff;outline:0}.slides:fullscreen{inset:0}
+.slides section{height:100%;scroll-snap-align:start;display:grid;place-items:center}.slides img{display:block;width:100%;height:100%;object-fit:contain}
+.num{position:fixed;right:14px;bottom:12px;z-index:9;background:#fff;color:#111;border:1px solid var(--line);padding:4px 10px;font-size:13px}
+.note{position:fixed;left:14px;bottom:12px;z-index:9;background:#fff;color:#111;border:1px solid var(--line);padding:4px 10px;font-size:13px;max-width:calc(100% - 110px)}
+@media(max-width:700px) and (orientation:portrait){.slides{scroll-snap-type:none}.slides section{height:auto;margin-bottom:10px}.slides img{height:auto}}
+
+.pages{position:fixed;inset:var(--bar) 0 auto 0;height:44px;z-index:40;display:flex;gap:4px;padding:0 20px;background:#fafafa;border-bottom:1px solid var(--line);overflow-x:auto;white-space:nowrap}
+.pages button{font:500 13px/1 inherit;font-family:inherit;border:0;border-bottom:3px solid transparent;background:none;color:#444;padding:0 10px;cursor:pointer}.pages button:hover,.pages button.on{color:#111;border-color:var(--accent)}
+.slides{inset:calc(var(--bar) + 44px) 0 0 0}
+</style></head>
+<body><nav class="nb-bar" aria-label="Navigation"><a class="nom" href="/">Bader B.</a><a href="./" class=on aria-current=page>Rapport Power BI</a><a href="https://github.com/bader28-lab/project-portfolio-powerbi-dashboard">GitHub</a><button type="button">Plein écran</button></nav>
+<div class="pages"><button type="button">Accueil du rapport</button><button type="button">Vue du portefeuille</button><button type="button">Vue par région</button><button type="button">Vue par pays</button><button type="button">Focus financier</button><button type="button">Planning des projets</button><button type="button">Mise à jour et modèle</button><button type="button">Modèle de données</button></div><div class="slides" tabindex="-1"><section><img src="img/page-1.webp" alt="Accueil du rapport"></section><section><img src="img/page-2.webp" alt="Vue du portefeuille"></section><section><img src="img/page-3.webp" alt="Vue par région" loading=lazy></section><section><img src="img/page-4.webp" alt="Vue par pays" loading=lazy></section><section><img src="img/page-5.webp" alt="Focus financier" loading=lazy></section><section><img src="img/page-6.webp" alt="Planning des projets" loading=lazy></section><section><img src="img/page-7.webp" alt="Mise à jour et modèle" loading=lazy></section><section><img src="img/page-8.webp" alt="Modèle de données" loading=lazy></section></div><p class="num" style="margin:0" aria-live="polite">1 / 8</p><script>
+const s=document.querySelector('.slides'),p=[...s.children],n=document.querySelector('.num'),b=document.querySelector('.nb-bar button');let i=0;
+const o=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){i=p.indexOf(e.target);n.textContent=(i+1)+' / '+p.length}}),{root:s,threshold:.55});p.forEach(x=>o.observe(x));
+addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowDown:1,PageDown:1,' ':1,ArrowLeft:-1,ArrowUp:-1,PageUp:-1}[e.key];if(!d||e.target.closest('a,button'))return;e.preventDefault();const c=p[Math.max(0,Math.min(p.length-1,i+d))];c.scrollIntoView({behavior:'smooth'})});
+b.hidden=!document.fullscreenEnabled;b.onclick=()=>{s.requestFullscreen();b.blur()};
+
+const t=[...document.querySelectorAll('.pages button')];t.forEach((x,k)=>x.onclick=()=>{p[k].scrollIntoView({behavior:'smooth'});x.blur()});
+const v=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)t.forEach((x,k)=>x.classList.toggle('on',p[k]===e.target))}),{root:s,threshold:.55});p.forEach(x=>v.observe(x));
+</script></body></html>

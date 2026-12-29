@@ -1,0 +1,9 @@
+page-1.webp	Schéma de la base de données
+page-2.webp	Tableau de bord Excel des ventes
+page-3.webp	Panier moyen selon le temps passé sur le site
+slide-01.webp	Requêtez une base de données avec SQL : analyse du marché des assurances habitation
+slide-02.webp	Contexte du projet
+slide-03.webp	Dictionnaire des données
+slide-04.webp	Schéma relationnel
+slide-05.webp	Base de données chargée dans SQLite Studio
+slide-10.webp	Enseignements clés

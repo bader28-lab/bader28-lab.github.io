@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="fr" data-lt-installed="true"><head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DATAImmo — Projet P5 | Bader B.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<style>
+
+/* === THEME === */
+:root {
+  --bg:        #060810;
+  --blue:      #2B5CE6;
+  --blue-dim:  rgba(43,92,230,0.14);
+  --blue-glow: rgba(43,92,230,0.38);
+  --white:     #ffffff;
+  --muted:     rgba(255,255,255,0.45);
+  --grid-line: rgba(43,92,230,0.07);
+  --font:      'Manrope', sans-serif;
+  --ease:      cubic-bezier(0.16,1,0.3,1);
+
+  --title-size: clamp(2rem, 5.5vw, 4.6rem);
+  --h2-size:    clamp(1.3rem, 3.2vw, 2.6rem);
+  --body-size:  clamp(0.85rem, 1.5vw, 1.18rem);
+  --small-size: clamp(0.68rem, 1.05vw, 0.9rem);
+  --code-size:  clamp(0.72rem, 1.15vw, 0.96rem);
+  --slide-pad:  clamp(1.4rem, 3.5vw, 3.8rem);
+  --slide-padding: clamp(1.4rem, 3.5vw, 3.8rem);
+  --content-gap: clamp(0.4rem, 1.5vw, 1.5rem);
+  --element-gap: clamp(0.2rem, 0.8vw, 0.7rem);
+}
+
+/* === RESET === */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+/* === VIEWPORT BASE === */
+html, body { height:100%; overflow-x:hidden; }
+html { scroll-snap-type:y mandatory; scroll-behavior:smooth; }
+
+.slide {
+  width:100vw; height:100vh; height:100dvh;
+  overflow:hidden; scroll-snap-align:start;
+  display:flex; flex-direction:column;
+  position:relative; background:var(--bg);
+  font-family:var(--font); color:var(--white);
+}
+
+.slide-content {
+  flex:1; display:flex; flex-direction:column;
+  justify-content:center; max-height:100%; overflow:hidden;
+  padding:0 var(--slide-pad) 0;
+}
+
+/* === BREAKPOINTS === */
+@media (max-height:700px) {
+  :root { --slide-pad:clamp(0.8rem,2.5vw,2rem); --h2-size:clamp(1.1rem,2.6vw,2rem); --code-size:clamp(0.62rem,1.0vw,0.82rem); }
+}
+@media (max-height:600px) {
+  :root { --slide-pad:clamp(0.6rem,2vw,1.4rem); --body-size:clamp(0.62rem,1.1vw,0.86rem); }
+  .nav-dots, .keyboard-hint, .decorative { display:none; }
+}
+@media (max-height:500px) {
+  :root { --title-size:clamp(1rem,3.2vw,1.6rem); --h2-size:clamp(0.85rem,2vw,1.3rem); }
+}
+@media (prefers-reduced-motion:reduce) {
+  *, *::before, *::after { animation-duration:0.01ms !important; transition-duration:0.2s !important; }
+  html { scroll-behavior:auto; }
+}
+
+/* === GRID BG === */
+.grid-bg {
+  position:absolute; inset:0; pointer-events:none; z-index:0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size:clamp(30px,4.5vw,55px) clamp(30px,4.5vw,55px);
+}
+.orb {
+  position:absolute; border-radius:50%; pointer-events:none; z-index:0;
+  background:radial-gradient(circle, var(--blue-dim) 0%, transparent 70%);
+}
+
+/* === SLIDE CHROME === */
+.top-strip {
+  height:clamp(3px,0.38vh,5px); background:var(--blue); flex-shrink:0; z-index:2;
+  transform:scaleX(0); transform-origin:left;
+  animation:expandX 0.9s var(--ease) 0.05s forwards;
+}
+.slide-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:clamp(0.7rem,1.8vh,1.5rem) var(--slide-pad) 0;
+  position:relative; z-index:2; flex-shrink:0;
+}
+.brand-tag { font-size:var(--small-size); font-weight:700; text-transform:uppercase; letter-spacing:0.12em; color:rgba(255,255,255,0.65); }
+.brand-tag span { color:var(--blue); }
+.slide-num-badge { font-size:var(--small-size); font-weight:600; color:var(--muted); letter-spacing:0.1em; }
+.slide-footer {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 var(--slide-pad) clamp(0.6rem,1.5vh,1.2rem);
+  flex-shrink:0; position:relative; z-index:2;
+}
+.slide-footer-num { font-size:var(--small-size); color:var(--muted); letter-spacing:0.15em; font-weight:600; }
+.slide-footer-label { font-size:var(--small-size); color:rgba(255,255,255,0.18); letter-spacing:0.1em; text-transform:uppercase; }
+
+/* === REVEAL === */
+.reveal {
+  opacity:0; transform:translateY(18px);
+  transition:opacity 0.6s var(--ease), transform 0.6s var(--ease);
+}
+.slide.visible .reveal { opacity:1; transform:translateY(0); }
+.reveal:nth-child(1){transition-delay:0.07s}
+.reveal:nth-child(2){transition-delay:0.16s}
+.reveal:nth-child(3){transition-delay:0.25s}
+.reveal:nth-child(4){transition-delay:0.34s}
+.reveal:nth-child(5){transition-delay:0.43s}
+.reveal:nth-child(6){transition-delay:0.51s}
+.reveal:nth-child(7){transition-delay:0.59s}
+
+/* === TYPOGRAPHY === */
+h1 { font-size:var(--title-size); font-weight:800; line-height:1.05; letter-spacing:-0.03em; }
+h2 { font-size:var(--h2-size); font-weight:800; line-height:1.08; letter-spacing:-0.02em; }
+p  { font-size:var(--body-size); line-height:1.6; color:var(--muted); }
+
+.eyebrow {
+  font-size:var(--small-size); font-weight:700; letter-spacing:0.25em;
+  text-transform:uppercase; color:var(--blue);
+}
+.blue-bar {
+  width:clamp(28px,3.5vw,50px); height:3px; background:var(--blue); border-radius:2px;
+  transform:scaleX(0); transform-origin:left;
+}
+.slide.visible .blue-bar { animation:expandX 0.5s var(--ease) 0.25s forwards; }
+
+.chip {
+  display:inline-flex; align-items:center; gap:0.4em;
+  background:var(--blue-dim); border:1px solid var(--blue-glow);
+  color:var(--blue); font-size:var(--small-size); font-weight:700;
+  padding:0.28em 0.75em; border-radius:2rem; letter-spacing:0.08em; text-transform:uppercase;
+}
+.chip-dot { width:5px; height:5px; border-radius:50%; background:var(--blue); flex-shrink:0; }
+
+/* === STATS === */
+.stat-row { display:flex; flex-wrap:wrap; gap:clamp(1rem,2.5vw,3rem); }
+.stat { display:flex; flex-direction:column; gap:0.15em; }
+.stat-n { font-size:clamp(1.2rem,3vw,2.6rem); font-weight:800; color:var(--white); letter-spacing:-0.03em; line-height:1; }
+.stat-n.blue { color:var(--blue); }
+.stat-l { font-size:var(--small-size); color:var(--muted); text-transform:uppercase; letter-spacing:0.1em; font-weight:500; }
+
+/* === BULLET LIST === */
+.bullet-list { list-style:none; display:flex; flex-direction:column; gap:clamp(0.3rem,0.9vh,0.7rem); }
+.bullet-list li {
+  font-size:var(--body-size); color:var(--muted); line-height:1.45;
+  display:flex; align-items:baseline; gap:0.6em;
+}
+.bullet-list li::before {
+  content:''; display:block; width:4px; height:4px; border-radius:50%;
+  background:var(--blue); flex-shrink:0; margin-top:0.45em;
+}
+.bullet-list li strong { color:var(--white); font-weight:700; }
+
+/* === INFO CARD === */
+.info-card {
+  background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.07);
+  border-radius:clamp(6px,1vw,12px); padding:clamp(0.7rem,1.8vh,1.4rem);
+  display:flex; flex-direction:column; gap:clamp(0.25rem,0.7vh,0.55rem);
+}
+.info-card-label { font-size:var(--small-size); color:var(--blue); text-transform:uppercase; letter-spacing:0.14em; font-weight:700; }
+.info-card-value { font-size:var(--body-size); color:var(--white); font-weight:600; line-height:1.4; }
+.info-card-sub { font-size:var(--small-size); color:var(--muted); }
+
+/* === GRID LAYOUTS === */
+.two-col { display:grid; grid-template-columns:1fr 1fr; gap:clamp(0.8rem,2vw,2rem); }
+.three-col { display:grid; grid-template-columns:repeat(3,1fr); gap:clamp(0.5rem,1.2vw,1.2rem); }
+.four-col { display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(0.5rem,1.2vw,1.2rem); }
+
+/* === TABLE === */
+.data-table { width:100%; border-collapse:collapse; }
+.data-table th {
+  font-size:var(--small-size); text-transform:uppercase; letter-spacing:0.12em;
+  color:var(--blue); font-weight:700; text-align:left;
+  padding:clamp(0.3rem,0.6vh,0.55rem) clamp(0.4rem,0.8vw,0.8rem);
+  border-bottom:1px solid rgba(43,92,230,0.3);
+}
+.data-table td {
+  font-size:var(--small-size); color:var(--muted);
+  padding:clamp(0.25rem,0.5vh,0.45rem) clamp(0.4rem,0.8vw,0.8rem);
+  border-bottom:1px solid rgba(255,255,255,0.04);
+  line-height:1.35;
+}
+.data-table td strong { color:var(--white); font-weight:600; }
+.data-table tr:last-child td { border-bottom:none; }
+
+/* === SECTION SLIDE === */
+.section-slide {
+  background:var(--blue);
+  justify-content:center; padding:var(--slide-pad);
+}
+.section-slide .section-num {
+  font-size:clamp(5rem,18vw,15rem); font-weight:800;
+  color:rgba(0,0,0,0.12); line-height:0.85; letter-spacing:-0.05em;
+  position:absolute; right:-0.03em; bottom:-0.1em; pointer-events:none;
+}
+.section-slide h2 { color:#fff; font-size:clamp(1.6rem,4vw,3.5rem); }
+.section-slide .eyebrow { color:rgba(255,255,255,0.7); }
+.section-slide p { color:rgba(255,255,255,0.72); }
+
+/* === HIGHLIGHT BOX === */
+.highlight-box {
+  background:var(--blue-dim); border:1px solid var(--blue-glow);
+  border-radius:clamp(5px,0.8vw,9px); padding:clamp(0.5rem,1.2vh,1rem) clamp(0.7rem,1.5vw,1.2rem);
+}
+.highlight-box p { color:rgba(255,255,255,0.88); }
+
+/* === SCHEMA === */
+.schema-chain { display:flex; align-items:center; flex-wrap:wrap; gap:clamp(0.3rem,0.7vw,0.7rem); }
+.schema-node {
+  background:rgba(43,92,230,0.18); border:1px solid var(--blue-glow);
+  border-radius:5px; padding:0.35em 0.7em;
+  font-size:var(--small-size); font-weight:700; color:var(--white); letter-spacing:0.05em; text-transform:uppercase;
+}
+.schema-arrow { color:var(--blue); font-size:clamp(0.75rem,1.1vw,0.95rem); font-weight:700; opacity:0.7; }
+
+/* === SCREENSHOT PLACEHOLDER === */
+.screenshot-ph {
+  border:1px dashed rgba(43,92,230,0.4);
+  border-radius:clamp(6px,1vw,10px);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:0.5rem; color:rgba(255,255,255,0.28);
+  font-size:var(--small-size); font-weight:600; letter-spacing:0.1em; text-transform:uppercase;
+  background:rgba(43,92,230,0.04);
+  flex:1; min-height:0; max-height:min(42vh,320px);
+}
+.screenshot-ph .ph-icon { font-size:clamp(1.2rem,2.5vw,2rem); opacity:0.4; }
+
+/* === QUERY SLIDE LAYOUT === */
+.query-grid {
+  display:grid; grid-template-columns:52% 48%;
+  gap:clamp(0.6rem,1.2vw,1.2rem);
+  flex:1; min-height:0; overflow:hidden;
+}
+.query-grid.wide-sql { grid-template-columns:58% 42%; }
+.query-grid.wide-result { grid-template-columns:46% 54%; }
+
+.sql-panel {
+  display:flex; flex-direction:column; gap:clamp(0.3rem,0.6vh,0.5rem);
+  min-height:0; overflow:hidden;
+}
+.result-panel {
+  display:flex; flex-direction:column; gap:clamp(0.3rem,0.6vh,0.5rem);
+  min-height:0; overflow:hidden;
+}
+
+.panel-label {
+  font-size:var(--small-size); font-weight:700; letter-spacing:0.18em;
+  text-transform:uppercase; color:var(--blue); flex-shrink:0;
+}
+.panel-label.green { color:#4ade80; }
+
+/* === CODE BLOCK === */
+.code-block {
+  background:rgba(0,0,0,0.55); border:1px solid rgba(255,255,255,0.07);
+  border-radius:7px; border-left:3px solid var(--blue);
+  padding:clamp(0.5rem,1vh,0.9rem) clamp(0.6rem,1.2vw,1rem);
+  font-family:'JetBrains Mono','Fira Code',monospace;
+  font-size:var(--code-size); line-height:1.62;
+  color:rgba(255,255,255,0.78); overflow:hidden;
+  flex:1; min-height:0;
+  white-space:pre;
+}
+.kw { color:#7c8ef7; }
+.fn { color:#60d9fa; }
+.str { color:#9ecbff; }
+.cm { color:#555e7a; }
+.op { color:#c792ea; }
+
+/* === RESULT BLOCK === */
+.result-block {
+  background:rgba(74,222,128,0.05); border:1px solid rgba(74,222,128,0.2);
+  border-radius:7px; border-left:3px solid #4ade80;
+  padding:clamp(0.4rem,0.9vh,0.8rem) clamp(0.5rem,1vw,0.9rem);
+  font-family:'JetBrains Mono','Fira Code',monospace;
+  font-size:var(--code-size); line-height:1.58;
+  color:rgba(255,255,255,0.8); overflow:hidden;
+  flex:1; min-height:0;
+  white-space:pre;
+}
+
+/* === ANALYSIS STRIP === */
+.analysis-strip {
+  background:rgba(43,92,230,0.12); border:1px solid rgba(43,92,230,0.25);
+  border-radius:6px; padding:clamp(0.35rem,0.8vh,0.65rem) clamp(0.5rem,1vw,0.9rem);
+  font-size:var(--small-size); color:rgba(255,255,255,0.82); line-height:1.45;
+  flex-shrink:0;
+}
+.analysis-strip strong { color:var(--blue); }
+
+/* === PROGRESS BAR === */
+.progress-bar {
+  position:fixed; top:0; left:0; height:3px; background:var(--blue); z-index:9999;
+  transform-origin:left; transform:scaleX(0); transition:transform 0.2s ease; pointer-events:none;
+}
+
+/* === NAV DOTS === */
+.nav-dots {
+  position:fixed; right:clamp(0.6rem,1.5vw,1.2rem); top:50%; transform:translateY(-50%);
+  display:flex; flex-direction:column; gap:clamp(4px,0.65vh,7px);
+  z-index:9998; list-style:none;
+}
+.nav-dots li {
+  width:5px; height:5px; border-radius:50%;
+  background:rgba(255,255,255,0.18); cursor:pointer;
+  transition:background 0.2s, transform 0.2s;
+}
+.nav-dots li.active { background:var(--blue); transform:scale(1.5); }
+
+/* === INLINE EDITING === */
+.edit-hotzone { position:fixed; top:0; left:0; width:80px; height:80px; z-index:10000; cursor:pointer; }
+.edit-toggle {
+  position:fixed; top:clamp(0.7rem,1.5vh,1rem); left:clamp(0.7rem,1.5vh,1rem);
+  width:32px; height:32px; border-radius:50%; background:var(--blue); border:none;
+  cursor:pointer; z-index:10001; display:flex; align-items:center; justify-content:center;
+  font-size:0.8rem; opacity:0; pointer-events:none;
+  transition:opacity 0.25s ease, transform 0.2s ease;
+  box-shadow:0 2px 10px var(--blue-glow);
+}
+.edit-toggle.show, .edit-toggle.active { opacity:1; pointer-events:auto; }
+.edit-toggle:hover { transform:scale(1.1); }
+.edit-banner {
+  position:fixed; bottom:0; left:0; right:0; height:32px; background:var(--blue);
+  z-index:9997; display:none; align-items:center; justify-content:center; gap:1rem;
+  font-size:var(--small-size); color:#fff; font-weight:600; letter-spacing:0.07em;
+}
+.edit-banner.active { display:flex; }
+body.edit-active [contenteditable="true"] { outline:1px dashed rgba(43,92,230,0.5); border-radius:3px; min-width:4px; cursor:text; }
+body.edit-active [contenteditable="true"]:focus { outline:2px solid var(--blue); background:rgba(43,92,230,0.07); }
+
+/* === KEYFRAMES === */
+@keyframes expandX {
+  from { transform:scaleX(0); opacity:1; }
+  to   { transform:scaleX(1); opacity:1; }
+}
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(14px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+</style>
+<meta name="robots" content="noindex"><style>.edit-hotzone,.edit-toggle,.edit-banner{display:none!important}</style><script>addEventListener('keydown',e=>{if(e.key==='e'||e.key==='E'||((e.ctrlKey||e.metaKey)&&e.key==='s'))e.stopImmediatePropagation()},true)</script></head>
+<body class="">
+
+<div class="progress-bar" id="progressBar" style="transform: scaleX(0.285714);"></div>
+<nav class="nav-dots" id="navDots" aria-label="Navigation slides"><li aria-label="Slide 1" role="button" tabindex="0" class=""></li><li aria-label="Slide 2" role="button" tabindex="0" class=""></li><li aria-label="Slide 3" role="button" tabindex="0" class=""></li><li aria-label="Slide 4" role="button" tabindex="0" class=""></li><li aria-label="Slide 5" role="button" tabindex="0" class=""></li><li aria-label="Slide 6" role="button" tabindex="0" class=""></li><li aria-label="Slide 7" role="button" tabindex="0" class="active"></li><li aria-label="Slide 8" role="button" tabindex="0" class=""></li><li aria-label="Slide 9" role="button" tabindex="0" class=""></li><li aria-label="Slide 10" role="button" tabindex="0" class=""></li><li aria-label="Slide 11" role="button" tabindex="0" class=""></li><li aria-label="Slide 12" role="button" tabindex="0" class=""></li><li aria-label="Slide 13" role="button" tabindex="0" class=""></li><li aria-label="Slide 14" role="button" tabindex="0" class=""></li><li aria-label="Slide 15" role="button" tabindex="0" class=""></li><li aria-label="Slide 16" role="button" tabindex="0" class=""></li><li aria-label="Slide 17" role="button" tabindex="0" class=""></li><li aria-label="Slide 18" role="button" tabindex="0" class=""></li><li aria-label="Slide 19" role="button" tabindex="0" class=""></li><li aria-label="Slide 20" role="button" tabindex="0" class=""></li><li aria-label="Slide 21" role="button" tabindex="0" class=""></li><li aria-label="Slide 22" role="button" tabindex="0" class=""></li></nav>
+<div class="edit-hotzone" id="editHotzone"></div>
+<button class="edit-toggle" id="editToggle" title="Mode édition (E)">✏️</button>
+<div class="edit-banner" id="editBanner">
+  ✏️ MODE ÉDITION &nbsp;·&nbsp; Cliquez pour modifier &nbsp;·&nbsp;
+  <kbd style="background:rgba(255,255,255,0.15);padding:0.1em 0.4em;border-radius:3px;">Ctrl+S</kbd> Sauvegarder
+</div>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 01 — TITRE                                         -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-1">
+  <div class="grid-bg"></div>
+  <div class="orb" style="width:55vw;height:55vw;right:-8%;top:50%;transform:translateY(-50%);"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Projet P5 · Premier semestre 2020</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.5rem,1.3vh,1.1rem); justify-content:center; position:relative; z-index:2;">
+    <div class="chip reveal"><span class="chip-dot"></span>Base de données immobilière</div>
+    <h1 class="reveal">Création et utilisation<br>d'une BDD immobilière</h1>
+    <div class="blue-bar reveal"></div>
+    <p class="reveal" style="color:var(--muted);">Pr<strong>ésenté par </strong><strong style="color:var(--white);">M. Bader B.</strong> &nbsp;·&nbsp; Date : <strong style="color:var(--white);" id="dynamic-date">lundi 1 juin 2026</strong></p>
+    <p class="reveal" style="color:rgba(255,255,255,0.3); font-size:var(--small-size);">Projet P5 &nbsp;·&nbsp; DATAImmo &nbsp;·&nbsp; Laplace Immo &nbsp;·&nbsp; Premier semestre 2020</p>
+    <div class="stat-row reveal" style="margin-top:clamp(0.4rem,1vh,0.9rem);">
+      <div class="stat"><span class="stat-n blue">34 169</span><span class="stat-l">Transactions</span></div>
+      <div class="stat"><span class="stat-n">5</span><span class="stat-l">Tables</span></div>
+      <div class="stat"><span class="stat-n">12</span><span class="stat-l">Requêtes SQL</span></div>
+      <div class="stat"><span class="stat-n"><br></span><span class="stat-l"><br></span></div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">01 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 02 — CONTEXTE DU PROJET                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-2">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Contexte</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.6rem,1.5vh,1.3rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">02 — Contexte du projet</div>
+    <h2 class="reveal">Laplace Immo</h2>
+    <div class="blue-bar reveal"></div>
+    <div class="two-col reveal" style="margin-top:clamp(0.3rem,0.8vh,0.7rem);">
+      <div class="info-card">
+        <div class="info-card-label">Entreprise</div>
+        <div class="info-card-value">Laplace Immo</div>
+        <div class="info-card-sub">Agence immobilière nationale</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Demandeur</div>
+        <div class="info-card-value">François Lapeyre</div>
+        <div class="info-card-sub">Directeur Général</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Besoin</div>
+        <div class="info-card-value">Analyse marché 1er Semestre 2020</div>
+        <div class="info-card-sub">Marché immobilier français</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Solution</div>
+        <div class="info-card-value">BDD SQLite — DVF open data</div>
+        <div class="info-card-sub">POC · Généralisation prévue ensuite</div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">02 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 03 — RGPD ET SAUVEGARDE                          -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-3">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">RGPD</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.6rem,1.5vh,1.3rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">03 — RGPD &amp; Sauvegarde</div>
+    <h2 class="reveal">Conformité &amp; protection des données</h2>
+    <div class="blue-bar reveal"></div>
+    <ul class="bullet-list reveal" style="max-width:56ch;">
+      <li><strong>Source :</strong> données publiques open data — data.gouv.fr</li>
+      <li><strong>Aucune donnée personnelle</strong> — pas de nom d'acheteur ni d'identifiant individuel</li>
+      <li><strong>Conformité RGPD :</strong> données anonymisées à la source par la DGFIP</li>
+      <li><strong>Sauvegarde :</strong> fichiers CSV + notebook Python versionnés sur GitHub</li>
+    </ul>
+    <div class="highlight-box reveal" style="max-width:56ch; margin-top:clamp(0.4rem,1vh,0.8rem);">
+      <p>Les données DVF sont publiées par la Direction Générale des Finances Publiques. Leur utilisation est libre et réglementaire.</p>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">03 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 04 — DONNÉES INITIALES                            -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-4">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Sources</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.5rem,1.2vh,1rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">04 — Données initiales</div>
+    <h2 class="reveal">Préparation des données</h2>
+    <div class="blue-bar reveal"></div>
+    <div class="three-col reveal" style="margin-top:clamp(0.2rem,0.6vh,0.5rem);">
+      <div class="info-card">
+        <div class="info-card-label">Source 1 — DVF</div>
+        <div class="info-card-value">Transactions 1er semestre 2020</div>
+        <div class="info-card-sub">data.gouv.fr</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Source 2 — Géo</div>
+        <div class="info-card-value">Régions · Dep · Communes</div>
+        <div class="info-card-sub">data.gouv.fr</div>
+      </div>
+      <div class="info-card">
+        <div class="info-card-label">Source 3 — INSEE</div>
+        <div class="info-card-value">Population par commune</div>
+        <div class="info-card-sub">insee.fr</div>
+      </div>
+    </div>
+    <ul class="bullet-list reveal" style="max-width:55ch;">
+      <li><strong>34 169</strong> transactions immobilières premier semestre 2020</li>
+      <li>Préparation via <strong>Python / pandas</strong> — nettoyage, création PK/FK, structuration</li>
+      <li>Export <strong>5 fichiers CSV</strong> prêts à l'import SQLite</li>
+      <li>Outil BDD : <strong>SQLite</strong> — open source, léger, adapté POC</li>
+    </ul>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">04 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 05 — DICTIONNAIRE DES DONNÉES                    -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-5">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Dictionnaire</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.5rem,1.2vh,1rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">05 — Dictionnaire des données (extrait)</div>
+    <h2 class="reveal">Structure des 5 tables</h2>
+    <div class="blue-bar reveal"></div>
+    <table class="data-table reveal">
+      <thead>
+        <tr><th>Table</th><th>Champs principaux</th><th>Clés</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>BIEN</strong></td><td>id_bien, type_local, surface_reelle_bati, nb_pieces_principales, surface_terrain</td><td><strong>PK : id_bien</strong></td></tr>
+        <tr><td><strong>VENTE</strong></td><td>id_vente, id_bien, date_mutation, nature_mutation, valeur_fonciere</td><td><strong>PK : id_vente · FK : id_bien</strong></td></tr>
+        <tr><td><strong>COMMUNE</strong></td><td>id_codedep_codecommune, dep_code, code_postal, nom_commune, ptot</td><td><strong>PK : id_codedep_codecommune · FK : dep_code</strong></td></tr>
+        <tr><td><strong>DEPARTEMENT</strong></td><td>dep_code, dep_nom, reg_code</td><td><strong>PK : dep_code · FK : reg_code</strong></td></tr>
+        <tr><td><strong>REGION</strong></td><td>reg_code, reg_nom</td><td><strong>PK : reg_code</strong></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">05 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 06 — SCHÉMA RELATIONNEL                          -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-6">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Schéma</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.5rem,1.2vh,1rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">06 — Schéma relationnel</div>
+    <h2 class="reveal">5 tables hiérarchiques</h2>
+    <div class="blue-bar reveal"></div>
+    <img src="img/schema-relationnel.webp" alt="Schéma relationnel — 5 tables" class="reveal" style="width:100%; max-height:min(68vh,520px); object-fit:contain; border-radius:8px; background:#f2f4f8; padding:clamp(4px,0.5vw,10px);">
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">06 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 07 — BDD CHARGÉE                                 -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-7">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">SQLiteStudio</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.5rem,1.2vh,1rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">07 — Base de données chargée</div>
+    <h2 class="reveal">Import dans SQLiteStudio</h2>
+    <div class="blue-bar reveal"></div>
+    <div class="four-col reveal">
+      <div class="stat"><span class="stat-n blue">19</span><span class="stat-l">REGION</span></div>
+      <div class="stat"><span class="stat-n">109</span><span class="stat-l">DEPARTEMENT</span></div>
+      <div class="stat"><span class="stat-n">38 916</span><span class="stat-l">COMMUNE</span></div>
+      <div class="stat"><span class="stat-n">34 169</span><span class="stat-l">BIEN / VENTE</span></div>
+    </div>
+    <img src="img/db-browser-screenshot.webp" alt="DB Browser — immo_p5_v2 tables" class="reveal" style="width:100%; max-height:min(65vh,500px); object-fit:contain; border-radius:8px; border:1px solid rgba(43,92,230,0.25); box-shadow:0 4px 24px rgba(0,0,0,0.4);">
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">07 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 09 — SECTION : REQUÊTES SQL                      -->
+<!-- ======================================================== -->
+<section class="slide section-slide visible" id="slide-8">
+  <div class="grid-bg" style="--grid-line:rgba(255,255,255,0.05);"></div>
+  <div class="slide-content" style="position:relative; z-index:2; gap:clamp(0.6rem,1.5vh,1.2rem); justify-content:center;">
+    <div class="eyebrow reveal" style="color:rgba(255,255,255,0.7);">Section — Analyse</div>
+    <h2 class="reveal">Requêtes SQL &amp; Résultats</h2>
+    <div style="width:clamp(28px,3.5vw,50px);height:3px;background:rgba(255,255,255,0.4);border-radius:2px;" class="reveal"></div>
+    <p class="reveal" style="color:rgba(255,255,255,0.72); max-width:42ch;">12 requêtes pour répondre aux besoins de François Lapeyre — Directeur Général de Laplace Immo.</p>
+  </div>
+  <div class="section-num">12</div>
+  <div class="slide-footer" style="position:relative; z-index:2;">
+    <span class="slide-footer-label" style="color:rgba(255,255,255,0.35);">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num" style="color:rgba(255,255,255,0.5);">08 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 10 — Q1                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-9">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q1</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q1 — Nombre total d'appartements vendus au 1er semestre 2020</div>
+    <div class="query-grid reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">AS</span> nb_appartements_vendus
+<span class="kw">FROM</span> BIEN b
+<span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+<span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+<span class="kw">AND</span> v.date_mutation &gt;= <span class="str">'2020-01-01'</span>
+<span class="kw">AND</span> v.date_mutation &lt;= <span class="str">'2020-06-30'</span>;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">nb_appartements_vendus
+──────────────────────
+31 378</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> 31 378 appartements vendus sur le premier semestre 2020. Filtre sur type_local = Appartement et plage janvier–juin 2020.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">09 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 11 — Q2                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-10">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q2</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q2 — Nombre de ventes d'appartements par région</div>
+    <div class="query-grid wide-sql reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> r.reg_nom, <span class="fn">COUNT</span>(*) <span class="kw">AS</span> nb_ventes
+<span class="kw">FROM</span> BIEN b
+<span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+<span class="kw">JOIN</span> COMMUNE c <span class="kw">ON</span> b.id_codedep_codecommune
+              = c.id_codedep_codecommune
+<span class="kw">JOIN</span> DEPARTEMENT d <span class="kw">ON</span> c.dep_code = d.dep_code
+<span class="kw">JOIN</span> REGION r <span class="kw">ON</span> d.reg_code = r.reg_code
+<span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+<span class="kw">AND</span> v.date_mutation &gt;= <span class="str">'2020-01-01'</span>
+<span class="kw">AND</span> v.date_mutation &lt;= <span class="str">'2020-06-30'</span>
+<span class="kw">GROUP BY</span> r.reg_nom;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">Auvergne-Rhone-Alpes     :  3 253
+Bourgogne-Franche-Comte  :    376
+Bretagne                 :    983
+Centre-Val de Loire      :    696
+Corse                    :    223
+Grand Est                :    984
+Guadeloupe               :      2
+Guyane                   :     34
+Hauts-de-France          :  1 254
+Ile-de-France            : 13 995
+La Reunion               :     44
+Martinique               :     94
+Normandie                :    862
+Nouvelle-Aquitaine       :  1 932
+Occitanie                :  1 640
+Pays de la Loire         :  1 357
+PACA                     :  3 649</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> IDF domine à 13 995 ventes soit 44% du total. Jointure sur 5 tables nécessaire pour remonter jusqu'à la région.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">10 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 12 — Q3                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-11">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q3</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q3 — Proportion des ventes par nombre de pièces</div>
+    <div class="query-grid wide-sql reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> b.nb_pieces_principales,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> nb_ventes,
+  <span class="fn">ROUND</span>(<span class="fn">COUNT</span>(*) * 100.0 / (
+    <span class="kw">SELECT</span> <span class="fn">COUNT</span>(*) <span class="kw">FROM</span> BIEN b2
+    <span class="kw">JOIN</span> VENTE v2 <span class="kw">ON</span> b2.id_bien = v2.id_bien
+    <span class="kw">WHERE</span> b2.type_local = <span class="str">'Appartement'</span>
+    <span class="kw">AND</span> v2.date_mutation &gt;= <span class="str">'2020-01-01'</span>
+    <span class="kw">AND</span> v2.date_mutation &lt;= <span class="str">'2020-06-30'</span>
+  ), 2) <span class="kw">AS</span> proportion_pourcentage
+<span class="kw">FROM</span> BIEN b <span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+<span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+<span class="kw">AND</span> v.date_mutation &gt;= <span class="str">'2020-01-01'</span>
+<span class="kw">AND</span> v.date_mutation &lt;= <span class="str">'2020-06-30'</span>
+<span class="kw">GROUP BY</span> b.nb_pieces_principales
+<span class="kw">ORDER BY</span> b.nb_pieces_principales;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">0 pièce  :    30 ventes  (0.10%)
+1 pièce  : 6 739 ventes (21.48%)
+2 pièces : 9 783 ventes (31.18%)
+3 pièces : 8 966 ventes (28.57%)
+4 pièces : 4 460 ventes (14.21%)
+5 pièces : 1 114 ventes  (3.55%)</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> Les 2 et 3 pièces représentent 60% des ventes — cœur du marché locatif français.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">11 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 13 — Q4                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-12">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q4</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q4 — Top 10 départements par prix au m²</div>
+    <div class="query-grid reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> d.dep_nom,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(v.valeur_fonciere
+        / b.surface_reelle_bati), 2)
+  <span class="kw">AS</span> prix_m2_moyen
+<span class="kw">FROM</span> BIEN b
+<span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+<span class="kw">JOIN</span> COMMUNE c
+  <span class="kw">ON</span> b.id_codedep_codecommune
+   = c.id_codedep_codecommune
+<span class="kw">JOIN</span> DEPARTEMENT d
+  <span class="kw">ON</span> c.dep_code = d.dep_code
+<span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+<span class="kw">AND</span> b.surface_reelle_bati &gt; 0
+<span class="kw">GROUP BY</span> d.dep_nom
+<span class="kw">ORDER BY</span> prix_m2_moyen <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 10;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">Paris          : 12 117.21 €/m²
+Hauts-de-Seine :  7 379.81 €/m²
+Val-de-Marne   :  5 454.58 €/m²
+Alpes-Maritimes:  4 642.29 €/m²
+Seine-St-Denis :  4 367.53 €/m²
+Haute-Savoie   :  4 108.85 €/m²
+Yvelines       :  4 100.01 €/m²
+Rhone          :  4 070.40 €/m²
+Gironde        :  3 850.87 €/m²
+Corse-du-Sud   :  3 788.18 €/m²</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> Paris à 12 117 €/m² est 1.6× plus cher que le 2ème département. Filtre surface &gt; 0 évite les divisions par zéro.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">12 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 14 — Q5                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-13">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q5</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q5 — Prix moyen du m² d'une maison en Ile-de-France</div>
+    <div class="query-grid reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> r.reg_nom,
+  <span class="fn">ROUND</span>(<span class="fn">AVG</span>(v.valeur_fonciere
+        / b.surface_reelle_bati), 2)
+  <span class="kw">AS</span> prix_m2_moyen
+<span class="kw">FROM</span> BIEN b
+<span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+<span class="kw">JOIN</span> COMMUNE c
+  <span class="kw">ON</span> b.id_codedep_codecommune
+   = c.id_codedep_codecommune
+<span class="kw">JOIN</span> DEPARTEMENT d
+  <span class="kw">ON</span> c.dep_code = d.dep_code
+<span class="kw">JOIN</span> REGION r
+  <span class="kw">ON</span> d.reg_code = r.reg_code
+<span class="kw">WHERE</span> b.type_local = <span class="str">'Maison'</span>
+<span class="kw">AND</span> b.surface_reelle_bati &gt; 0
+<span class="kw">AND</span> r.reg_nom = <span class="str">'Ile-de-France'</span>
+<span class="kw">GROUP BY</span> r.reg_nom;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">reg_nom         prix_m2_moyen
+──────────────────────────────
+Ile-de-France   3 997.71 €/m²</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> 3 997 €/m² pour une maison en IDF. Les maisons sont moins chères au m² que les appartements en zone dense.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">13 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 15 — Q6                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-14">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q6</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q6 — Top 10 appartements les plus chers</div>
+    <div class="query-grid wide-sql reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> b.id_bien, r.reg_nom,
+  b.surface_reelle_bati,
+  <span class="fn">CAST</span>(v.valeur_fonciere <span class="kw">AS</span> REAL)
+  <span class="kw">AS</span> valeur_fonciere
+<span class="kw">FROM</span> BIEN b
+<span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+<span class="kw">JOIN</span> COMMUNE c
+  <span class="kw">ON</span> b.id_codedep_codecommune
+   = c.id_codedep_codecommune
+<span class="kw">JOIN</span> DEPARTEMENT d
+  <span class="kw">ON</span> c.dep_code = d.dep_code
+<span class="kw">JOIN</span> REGION r
+  <span class="kw">ON</span> d.reg_code = r.reg_code
+<span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+<span class="kw">AND</span> b.surface_reelle_bati &gt; 0
+<span class="kw">AND</span> v.valeur_fonciere <span class="kw">IS NOT NULL</span>
+<span class="kw">ORDER BY</span> <span class="fn">CAST</span>(v.valeur_fonciere <span class="kw">AS</span> REAL) <span class="kw">DESC</span>,
+  b.id_bien <span class="kw">ASC</span>
+<span class="kw">LIMIT</span> 10;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">id 30603 | IDF |  10m² | 9 000 000 €
+id  5261 | IDF |  62m² | 8 600 000 €
+id  3625 | IDF | 289m² | 8 577 713 €
+id  7602 | IDF |  42m² | 7 620 000 €
+id  9988 | IDF | 200m² | 7 600 000 €
+id 17823 | IDF | 143m² | 7 535 000 €
+id   410 | IDF | 357m² | 7 420 000 €
+id 16357 | IDF | 241m² | 7 200 000 €
+id  1924 | IDF | 310m² | 7 050 000 €
+id 19161 | IDF |  76m² | 6 600 000 €</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> 100% IDF dans le top 10. Id 30603 (9M€ pour 10m²) est une anomalie DVF. Double tri ORDER BY valeur DESC, id_bien ASC pour résultat déterministe.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">14 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 16 — Q7                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-15">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q7</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q7 — Taux d'évolution des ventes T1 vs T2 2020</div>
+    <div class="query-grid wide-sql reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span>
+  <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> date_mutation &gt;= <span class="str">'2020-01-01'</span>
+       <span class="kw">AND</span> date_mutation &lt;= <span class="str">'2020-03-31'</span>
+       <span class="kw">THEN</span> 1 <span class="kw">ELSE</span> 0 <span class="kw">END</span>) <span class="kw">AS</span> nb_ventes_t1,
+  <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> date_mutation &gt;= <span class="str">'2020-04-01'</span>
+       <span class="kw">AND</span> date_mutation &lt;= <span class="str">'2020-06-30'</span>
+       <span class="kw">THEN</span> 1 <span class="kw">ELSE</span> 0 <span class="kw">END</span>) <span class="kw">AS</span> nb_ventes_t2,
+  <span class="fn">ROUND</span>((
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> date_mutation &gt;= <span class="str">'2020-04-01'</span>
+         <span class="kw">AND</span> date_mutation &lt;= <span class="str">'2020-06-30'</span>
+         <span class="kw">THEN</span> 1 <span class="kw">ELSE</span> 0 <span class="kw">END</span>) -
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> date_mutation &gt;= <span class="str">'2020-01-01'</span>
+         <span class="kw">AND</span> date_mutation &lt;= <span class="str">'2020-03-31'</span>
+         <span class="kw">THEN</span> 1 <span class="kw">ELSE</span> 0 <span class="kw">END</span>)
+  ) * 100.0 /
+    <span class="fn">SUM</span>(<span class="kw">CASE WHEN</span> date_mutation &gt;= <span class="str">'2020-01-01'</span>
+         <span class="kw">AND</span> date_mutation &lt;= <span class="str">'2020-03-31'</span>
+         <span class="kw">THEN</span> 1 <span class="kw">ELSE</span> 0 <span class="kw">END</span>)
+  , 2) <span class="kw">AS</span> taux_evolution_pct
+<span class="kw">FROM</span> VENTE;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">nb_ventes_t1       : 16 776
+nb_ventes_t2       : 17 393
+taux_evolution_pct :  +3.68%</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> Hausse de +3.68% malgré le premier confinement de mars 2020. CASE WHEN calcule les deux trimestres en une seule passe sur VENTE.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">15 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 17 — Q8                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-16">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q8</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q8 — Classement régions par prix au m² (appart. &gt;4 pièces)</div>
+    <div class="query-grid wide-sql reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> <span class="fn">RANK</span>() <span class="kw">OVER</span>
+  (<span class="kw">ORDER BY</span> prix_m2_moyen <span class="kw">DESC</span>) <span class="kw">AS</span> rang,
+  reg_nom, prix_m2_moyen
+<span class="kw">FROM</span> (
+  <span class="kw">SELECT</span> r.reg_nom,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(v.valeur_fonciere
+          / b.surface_reelle_bati), 2)
+    <span class="kw">AS</span> prix_m2_moyen
+  <span class="kw">FROM</span> BIEN b
+  <span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+  <span class="kw">JOIN</span> COMMUNE c
+    <span class="kw">ON</span> b.id_codedep_codecommune
+     = c.id_codedep_codecommune
+  <span class="kw">JOIN</span> DEPARTEMENT d
+    <span class="kw">ON</span> c.dep_code = d.dep_code
+  <span class="kw">JOIN</span> REGION r
+    <span class="kw">ON</span> d.reg_code = r.reg_code
+  <span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+  <span class="kw">AND</span> b.nb_pieces_principales &gt; 4
+  <span class="kw">AND</span> b.surface_reelle_bati &gt; 0
+  <span class="kw">GROUP BY</span> r.reg_nom
+)
+<span class="kw">ORDER BY</span> prix_m2_moyen <span class="kw">DESC</span>;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block"> 1 Ile-de-France       8 003 €/m²
+ 2 La Reunion          3 660 €/m²
+ 3 Corse               3 046 €/m²
+ 4 PACA                3 005 €/m²
+ 5 Auvergne-Rh-Alpes   2 769 €/m²
+ 6 Nouvelle-Aquitaine  2 510 €/m²
+ 7 Bretagne            2 272 €/m²
+ 8 Hauts-de-France     2 204 €/m²
+ 9 Pays de la Loire    2 187 €/m²
+10 Occitanie           2 096 €/m²
+11 Normandie           1 994 €/m²
+12 Centre-Val de Loire 1 429 €/m²
+13 Grand Est           1 313 €/m²
+14 Bourgogne-FC        1 069 €/m²
+15 Martinique            564 €/m²</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> IDF en tête à 8 003 €/m². Sous-requête nécessaire car SQLite ne supporte pas les alias dans RANK() OVER.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">16 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 18 — Q9                                           -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-17">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q9</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q9 — Communes avec au moins 50 ventes au T1 2020</div>
+    <div class="query-grid reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> c.nom_commune,
+  <span class="fn">COUNT</span>(*) <span class="kw">AS</span> nb_ventes
+<span class="kw">FROM</span> BIEN b
+<span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+<span class="kw">JOIN</span> COMMUNE c
+  <span class="kw">ON</span> b.id_codedep_codecommune
+   = c.id_codedep_codecommune
+<span class="kw">WHERE</span> v.date_mutation &gt;= <span class="str">'2020-01-01'</span>
+<span class="kw">AND</span> v.date_mutation &lt;= <span class="str">'2020-03-31'</span>
+<span class="kw">GROUP BY</span> c.nom_commune
+<span class="kw">HAVING</span> <span class="fn">COUNT</span>(*) &gt;= 50
+<span class="kw">ORDER BY</span> nb_ventes <span class="kw">DESC</span>;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat — 48 communes (top 10)</div>
+        <div class="result-block">Paris 17e  : 228 | Paris 15e  : 215
+Paris 18e  : 209 | Nice       : 173
+Paris 11e  : 169 | Paris 16e  : 165
+Bordeaux   : 157 | Paris 14e  : 146
+Paris 20e  : 127 | Nantes     : 119</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> 48 communes dépassent 50 ventes au T1. HAVING filtre après agrégation, contrairement à WHERE qui filtre avant.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">17 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 19 — Q10                                          -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-18">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q10</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q10 — Différence % prix au m² entre 2 et 3 pièces</div>
+    <div class="query-grid wide-sql reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">SELECT</span> <span class="fn">ROUND</span>((
+  (<span class="kw">SELECT</span> <span class="fn">AVG</span>(v.valeur_fonciere
+          / b.surface_reelle_bati)
+   <span class="kw">FROM</span> BIEN b
+   <span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+   <span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+   <span class="kw">AND</span> b.nb_pieces_principales = 3
+   <span class="kw">AND</span> b.surface_reelle_bati &gt; 0)
+  -
+  (<span class="kw">SELECT</span> <span class="fn">AVG</span>(v.valeur_fonciere
+          / b.surface_reelle_bati)
+   <span class="kw">FROM</span> BIEN b
+   <span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+   <span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+   <span class="kw">AND</span> b.nb_pieces_principales = 2
+   <span class="kw">AND</span> b.surface_reelle_bati &gt; 0)
+) /
+  (<span class="kw">SELECT</span> <span class="fn">AVG</span>(v.valeur_fonciere
+          / b.surface_reelle_bati)
+   <span class="kw">FROM</span> BIEN b
+   <span class="kw">JOIN</span> VENTE v <span class="kw">ON</span> b.id_bien = v.id_bien
+   <span class="kw">WHERE</span> b.type_local = <span class="str">'Appartement'</span>
+   <span class="kw">AND</span> b.nb_pieces_principales = 2
+   <span class="kw">AND</span> b.surface_reelle_bati &gt; 0)
+* 100, 2) <span class="kw">AS</span> diff_pourcentage;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">diff_pourcentage
+────────────────
+-13.04%</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> Les 3 pièces sont 13% moins chers au m² que les 2 pièces. Effet de dégressivité du prix au m² avec la surface.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">18 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 20 — Q11                                          -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-19">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q11</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q11 — Top 3 communes par valeur foncière (dep. 06 13 33 59 69)</div>
+    <div class="query-grid wide-sql reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">WITH</span> moyennes_communes <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> c.dep_code, c.nom_commune,
+    <span class="fn">ROUND</span>(<span class="fn">AVG</span>(v.valeur_fonciere), 2)
+    <span class="kw">AS</span> moy_valeur_fonciere
+  <span class="kw">FROM</span> VENTE v
+  <span class="kw">JOIN</span> BIEN b <span class="kw">ON</span> v.id_bien = b.id_bien
+  <span class="kw">JOIN</span> COMMUNE c
+    <span class="kw">ON</span> b.id_codedep_codecommune
+     = c.id_codedep_codecommune
+  <span class="kw">WHERE</span> c.dep_code <span class="kw">IN</span>
+    (<span class="str">'06'</span>,<span class="str">'13'</span>,<span class="str">'33'</span>,<span class="str">'59'</span>,<span class="str">'69'</span>)
+  <span class="kw">GROUP BY</span> c.dep_code, c.nom_commune
+),
+top3 <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> dep_code, nom_commune,
+    moy_valeur_fonciere,
+    <span class="fn">RANK</span>() <span class="kw">OVER</span> (
+      <span class="kw">PARTITION BY</span> dep_code
+      <span class="kw">ORDER BY</span> moy_valeur_fonciere <span class="kw">DESC</span>
+    ) <span class="kw">AS</span> rang
+  <span class="kw">FROM</span> moyennes_communes
+)
+<span class="kw">SELECT</span> dep_code, nom_commune,
+  moy_valeur_fonciere, rang
+<span class="kw">FROM</span> top3 <span class="kw">WHERE</span> rang &lt;= 3
+<span class="kw">ORDER BY</span> dep_code, rang;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat</div>
+        <div class="result-block">06 | Saint-Jean-Cap-Ferrat | 968 750 € | #1
+06 | Eze                  | 655 000 € | #2
+06 | Mouans-Sartoux       | 476 898 € | #3
+13 | Gignac-la-Nerthe     | 330 000 € | #1
+13 | Saint-Savournin      | 314 425 € | #2
+13 | Cassis               | 313 417 € | #3
+33 | Lege-Cap-Ferret      | 549 501 € | #1
+33 | Vayres               | 335 000 € | #2
+33 | Arcachon             | 307 436 € | #3
+59 | Bersee               | 433 202 € | #1
+59 | Cysoing              | 408 550 € | #2
+59 | Halluin              | 322 250 € | #3
+69 | Ville-sur-Jarnioux   | 485 300 € | #1
+69 | Lyon 2e              | 455 217 € | #2
+69 | Lyon 6e              | 426 968 € | #3</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> PARTITION BY dep_code relance le rang à 1 par département. Double CTE : moyennes_communes puis top3 avec RANK().
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">19 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 21 — Q12                                          -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-20">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Q12</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.4rem,1vh,0.9rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">Q12 — Top 20 communes par transactions pour 1 000 hab. (pop. &gt;10 000)</div>
+    <div class="query-grid reveal">
+      <div class="sql-panel">
+        <div class="panel-label">SQL</div>
+        <div class="code-block"><span class="kw">WITH</span> nb_transactions <span class="kw">AS</span> (
+  <span class="kw">SELECT</span> c.nom_commune, c.ptot,
+    <span class="fn">COUNT</span>(*) <span class="kw">AS</span> nb_transactions
+  <span class="kw">FROM</span> VENTE v
+  <span class="kw">JOIN</span> BIEN b <span class="kw">ON</span> v.id_bien = b.id_bien
+  <span class="kw">JOIN</span> COMMUNE c
+    <span class="kw">ON</span> b.id_codedep_codecommune
+     = c.id_codedep_codecommune
+  <span class="kw">WHERE</span> c.ptot &gt; 10000
+  <span class="kw">GROUP BY</span> c.nom_commune, c.ptot
+)
+<span class="kw">SELECT</span> nom_commune, ptot,
+  nb_transactions,
+  <span class="fn">ROUND</span>(nb_transactions
+    * 1000.0 / ptot, 2)
+  <span class="kw">AS</span> transactions_pour_1000_hab
+<span class="kw">FROM</span> nb_transactions
+<span class="kw">ORDER BY</span> transactions_pour_1000_hab <span class="kw">DESC</span>
+<span class="kw">LIMIT</span> 20;</div>
+      </div>
+      <div class="result-panel">
+        <div class="panel-label green">Résultat — Top 20</div>
+        <div class="result-block">Paris 2e         | 21 735 hab | 127 tx | 5.84
+Paris 1er        | 16 055 hab |  79 tx | 4.92
+Paris 3e         | 34 306 hab | 161 tx | 4.69
+Arcachon         | 11 898 hab |  55 tx | 4.62
+La Baule-Escou.  | 16 797 hab |  77 tx | 4.58
+Paris 4e         | 29 390 hab | 120 tx | 4.08
+Roquebrune-Cap   | 13 041 hab |  52 tx | 3.99
+Paris 8e         | 36 250 hab | 139 tx | 3.83
+Sanary-sur-Mer   | 17 160 hab |  60 tx | 3.50
+La Londe-Maures  | 10 776 hab |  37 tx | 3.43
+Paris 9e         | 60 563 hab | 208 tx | 3.43
+Paris 6e         | 41 171 hab | 139 tx | 3.38
+Saint-Cyr-s-Mer  | 11 725 hab |  38 tx | 3.24
+Chantilly        | 11 178 hab |  35 tx | 3.13
+Pornichet        | 11 440 hab |  35 tx | 3.06
+Saint-Mande      | 22 576 hab |  69 tx | 3.06
+Paris 10e        | 86 863 hab | 264 tx | 3.04
+Menton           | 30 981 hab |  91 tx | 2.94
+Saint-Hilaire-R  | 11 501 hab |  33 tx | 2.87
+Vincennes        | 50 230 hab | 141 tx | 2.81</div>
+        <div class="analysis-strip">
+          <strong>Analyse :</strong> Paris 2e en tête à 5.84 tx/1000 hab. Villes côtières surreprésentées — marché de résidence secondaire très actif.
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">20 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 22 — CONCLUSION                                   -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-21">
+  <div class="grid-bg"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Conclusion</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.5rem,1.2vh,1rem); position:relative; z-index:2;">
+    <div class="eyebrow reveal">22 — Synthèse du marché premier semestre 2020</div>
+    <h2 class="reveal">Principaux enseignements</h2>
+    <div class="blue-bar reveal"></div>
+    <ul class="bullet-list reveal" style="max-width:60ch;">
+      <li><strong>+3.68%</strong> de ventes T1→T2 — marché résilient malgré le premier confinement</li>
+      <li><strong>92%</strong> appartements (31 378 ventes) contre 8% maisons</li>
+      <li><strong>Île-de-France : 44%</strong> des ventes nationales d'appartements</li>
+      <li><strong>Paris 12 117 €/m²</strong> soit 3× la moyenne nationale (~3 500 €/m²)</li>
+      <li>Marchés côtiers très actifs : Arcachon, La Baule, Roquebrune-Cap-Martin</li>
+      <li>BDD opérationnelle — prête pour généralisation aux années précédentes</li>
+    </ul>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">21 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- SLIDE 23 — MERCI                                        -->
+<!-- ======================================================== -->
+<section class="slide visible" id="slide-22">
+  <div class="grid-bg"></div>
+  <div class="orb" style="width:55vw;height:55vw;right:-10%;top:50%;transform:translateY(-50%);"></div>
+  <div class="top-strip"></div>
+  <div class="slide-header">
+    <div class="brand-tag">Data<span>Immo</span></div>
+    <div class="slide-num-badge">Fin</div>
+  </div>
+  <div class="slide-content" style="gap:clamp(0.6rem,1.5vh,1.3rem); justify-content:center; position:relative; z-index:2;">
+    <div class="chip reveal"><span class="chip-dot"></span>Projet P5 — DATAImmo</div>
+    <h1 class="reveal">Merci</h1>
+    <div class="blue-bar reveal"></div>
+    <p class="reveal">M. Bader B.&nbsp;</p>
+    <div class="stat-row reveal" style="margin-top:clamp(0.4rem,1vh,0.8rem);">
+      <div class="stat"><span class="stat-n blue">✓</span><span class="stat-l">BDD opérationnelle</span></div>
+      <div class="stat"><span class="stat-n blue">12</span><span class="stat-l">Requêtes validées</span></div>
+      <div class="stat"><span class="stat-n blue">34 169</span><span class="stat-l">Transactions</span></div>
+    </div>
+  </div>
+  <div class="slide-footer">
+    <span class="slide-footer-label">DATAImmo — Laplace Immo</span>
+    <span class="slide-footer-num">22 / 22</span>
+  </div>
+</section>
+
+
+<!-- ======================================================== -->
+<!-- JAVASCRIPT                                              -->
+<!-- ======================================================== -->
+<script>
+/* === DYNAMIC DATE === */
+(function() {
+  const el = document.getElementById('dynamic-date');
+  if (!el) return;
+  const now = new Date();
+  const opts = { weekday:'long', year:'numeric', month:'long', day:'numeric' };
+  el.textContent = 'lundi 1 juin 2026';
+})();
+
+/* === SLIDE PRESENTATION CONTROLLER === */
+class SlidePresentation {
+  constructor() {
+    this.slides           = Array.from(document.querySelectorAll('.slide'));
+    this.total            = this.slides.length;
+    this.current          = 0;
+    this.touchStartY      = 0;
+    this.progressBar      = document.getElementById('progressBar');
+    this.navDotsContainer = document.getElementById('navDots');
+
+    this.buildNavDots();
+    this.setupIntersectionObserver();
+    this.setupKeyboard();
+    this.setupWheel();
+    this.setupTouch();
+    this.updateProgress();
+  }
+
+  buildNavDots() {
+    this.navDotsContainer.innerHTML = '';
+    this.slides.forEach((_, i) => {
+      const li = document.createElement('li');
+      li.setAttribute('aria-label', `Slide ${i + 1}`);
+      li.setAttribute('role', 'button');
+      li.setAttribute('tabindex', '0');
+      if (i === 0) li.classList.add('active');
+      li.addEventListener('click', () => this.goTo(i));
+      li.addEventListener('keydown', e => { if (e.key === 'Enter') this.goTo(i); });
+      this.navDotsContainer.appendChild(li);
+    });
+  }
+
+  setupIntersectionObserver() {
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          this.current = this.slides.indexOf(entry.target);
+          this.updateDots();
+          this.updateProgress();
+        }
+      });
+    }, { threshold: 0.5 });
+    this.slides.forEach(s => obs.observe(s));
+  }
+
+  goTo(index) {
+    if (index < 0 || index >= this.total) return;
+    this.slides[index].scrollIntoView({ behavior: 'smooth' });
+  }
+
+  next() { this.goTo(this.current + 1); }
+  prev() { this.goTo(this.current - 1); }
+
+  setupKeyboard() {
+    document.addEventListener('keydown', e => {
+      if (e.target.getAttribute('contenteditable')) return;
+      if (['ArrowDown','ArrowRight',' ','PageDown'].includes(e.key)) { e.preventDefault(); this.next(); }
+      if (['ArrowUp','ArrowLeft','PageUp'].includes(e.key)) { e.preventDefault(); this.prev(); }
+    });
+  }
+
+  setupWheel() {
+    let last = 0;
+    document.addEventListener('wheel', e => {
+      e.preventDefault();
+      const now = Date.now();
+      if (now - last < 700) return;
+      last = now;
+      e.deltaY > 0 ? this.next() : this.prev();
+    }, { passive: false });
+  }
+
+  setupTouch() {
+    document.addEventListener('touchstart', e => { this.touchStartY = e.touches[0].clientY; }, { passive: true });
+    document.addEventListener('touchend', e => {
+      const dy = this.touchStartY - e.changedTouches[0].clientY;
+      if (Math.abs(dy) > 50) dy > 0 ? this.next() : this.prev();
+    }, { passive: true });
+  }
+
+  updateDots() {
+    document.querySelectorAll('#navDots li').forEach((li, i) => {
+      li.classList.toggle('active', i === this.current);
+    });
+  }
+
+  updateProgress() {
+    const pct = this.total > 1 ? this.current / (this.total - 1) : 1;
+    if (this.progressBar) this.progressBar.style.transform = `scaleX(${pct})`;
+  }
+}
+
+/* === INLINE EDITOR === */
+class InlineEditor {
+  constructor() {
+    this.isActive    = false;
+    this.editToggle  = document.getElementById('editToggle');
+    this.editBanner  = document.getElementById('editBanner');
+    this.hotzone     = document.getElementById('editHotzone');
+    this.hideTimeout = null;
+    this.STORAGE_KEY = 'dataimmo-complet-edits';
+
+    this.setupHotzone();
+    this.setupKeyboard();
+    this.loadFromStorage();
+    this.setupSave();
+  }
+
+  setupHotzone() {
+    const show = () => { clearTimeout(this.hideTimeout); this.editToggle.classList.add('show'); };
+    const hide = () => {
+      this.hideTimeout = setTimeout(() => {
+        if (!this.isActive) this.editToggle.classList.remove('show');
+      }, 400);
+    };
+    this.hotzone.addEventListener('mouseenter', show);
+    this.hotzone.addEventListener('mouseleave', hide);
+    this.editToggle.addEventListener('mouseenter', show);
+    this.editToggle.addEventListener('mouseleave', hide);
+    this.hotzone.addEventListener('click', () => this.toggleEditMode());
+    this.editToggle.addEventListener('click', () => this.toggleEditMode());
+  }
+
+  setupKeyboard() {
+    document.addEventListener('keydown', e => {
+      if ((e.key === 'e' || e.key === 'E') && !e.target.getAttribute('contenteditable'))
+        this.toggleEditMode();
+    });
+  }
+
+  toggleEditMode() {
+    this.isActive = !this.isActive;
+    document.body.classList.toggle('edit-active', this.isActive);
+    this.editToggle.textContent = this.isActive ? '✓' : '✏️';
+    this.editToggle.classList.toggle('active', this.isActive);
+    this.editBanner.classList.toggle('active', this.isActive);
+    document.querySelectorAll('h1,h2,h3,p,.eyebrow,.stat-n,.stat-l,.info-card-value,.info-card-sub,.info-card-label,.analysis-strip,.panel-label').forEach(el => {
+      if (this.isActive) el.setAttribute('contenteditable', 'true');
+      else { el.removeAttribute('contenteditable'); this.saveToStorage(); }
+    });
+  }
+
+  saveToStorage() {
+    const data = {};
+    document.querySelectorAll('[data-eid]').forEach(el => { data[el.dataset.eid] = el.innerHTML; });
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+  }
+
+  loadFromStorage() {
+    try {
+      const data = JSON.parse(localStorage.getItem(this.STORAGE_KEY) || '{}');
+      Object.entries(data).forEach(([id, html]) => {
+        const el = document.querySelector(`[data-eid="${id}"]`);
+        if (el) el.innerHTML = html;
+      });
+    } catch (_) {}
+  }
+
+  setupSave() {
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); this.exportFile(); }
+    });
+  }
+
+  exportFile() {
+    const editableEls = Array.from(document.querySelectorAll('[contenteditable]'));
+    editableEls.forEach(el => el.removeAttribute('contenteditable'));
+    document.body.classList.remove('edit-active');
+    this.editToggle.classList.remove('active', 'show');
+    this.editBanner.classList.remove('active');
+
+    const html = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    document.body.classList.add('edit-active');
+    editableEls.forEach(el => el.setAttribute('contenteditable', 'true'));
+    this.editToggle.classList.add('active');
+    this.editBanner.classList.add('active');
+
+    const blob = new Blob([html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'dataimmo-complet.html';
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+}
+
+new SlidePresentation();
+new InlineEditor();
+</script>
+
+
+</body></html>
