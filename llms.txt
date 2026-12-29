@@ -7,12 +7,12 @@
 - [Export market study](https://github.com/bader28-lab/poultry-export-market-segmentation): Which country should an organic chicken company export to? 164 countries narrowed to 5 with two clustering methods. The first choice, the Emirates, holds across 15 threshold settings. Tools: Python · scikit-learn · Plotly.
 - [Project portfolio dashboard](https://github.com/bader28-lab/project-portfolio-powerbi-dashboard): Which projects are drifting, and who needs to know? A €5.9M overrun traced to marketing and manufacturing, across 104 projects. Each director sees only their own scope. Tools: Power BI · DAX · Power Query.
 - [Tested data pipeline](https://github.com/bader28-lab/student-demographics-dbt-pipeline): How is the profile of data students changing? An error caught before delivery: an overly broad deduplication undercounted enrollments by up to 25%. Tools: dbt · SQL · Snowflake · DuckDB.
-- [Music streaming trends](https://github.com/bader28-lab/music-streaming-trends-forecasting): What makes a track popular? Genre explains 27% of popularity, no audio feature more than 2%. A statistical study of 114,000 tracks, with a 90 day forecast. Tools: Python · SciPy · Prophet.
+- [Music streaming trends](https://github.com/bader28-lab/music-streaming-trends-forecasting): What makes a track popular? Genre explains 27% of popularity, no audio feature more than 2%. A study of 114,000 tracks, with a 90 day forecast. Tools: Python · SciPy · Prophet.
 - [Drinking water access](https://github.com/bader28-lab/drinking-water-access-tableau-dashboard): Where should an NGO invest? Ethiopia or Tanzania, depending on the political risk accepted: a slider changes the recommendation. Figures recomputed in Python. Tools: Tableau · LOD · Python.
 - [French property sales](https://github.com/bader28-lab/french-real-estate-sql-database): How far can an average price be trusted? A storage flaw was biasing average prices: found and fixed, in a database of 34,169 sales built from public records. Tools: SQL · SQLite · Python.
-- [Global undernutrition (Python, FAO)](https://github.com/bader28-lab/global-undernutrition-fao-analysis)
-- [Online wine shop: stock and sales (Python)](https://github.com/bader28-lab/wine-shop-stock-sales-analysis)
-- [Home insurance portfolio (SQL)](https://github.com/bader28-lab/home-insurance-sql-analysis)
+- [Wine shop stock and sales](https://github.com/bader28-lab/wine-shop-stock-sales-analysis): Where does an online shop’s money sleep? Champagne holds 41% of the stock value for 9% of revenue. And 48 products are on sale with nothing left in stock. Tools: Python · pandas · Plotly.
+- [Global undernutrition](https://github.com/bader28-lab/global-undernutrition-fao-analysis): Do we produce enough food for everyone? Yes, for 110.9% of the population. Yet 535.7 million people were undernourished in 2017: the problem is access, not production. Tools: Python · pandas · scikit-learn.
+- [Home insurance portfolio](https://github.com/bader28-lab/home-insurance-sql-analysis): Where are the contracts, and what do they cost? In Paris, the premium per m² is 2.1 times the national average. A database of 30,335 contracts, plus an Excel dashboard. Tools: SQL · SQLite · Excel.
 
 ## Contact
 
