@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Pipeline et tests dbt | Pipeline de données testé</title><meta name="description" content="Schéma du pipeline dbt et résultats des tests."><link rel="canonical" href="https://bader.page/student-demographics-dbt-pipeline/pipeline.html"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>
 :root{--accent:#ff3300;--ink:#111;--line:#e4e4e4;--bar:52px;--side:300px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
-body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 Nunito,system-ui,sans-serif}h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.025em}
 .nb-bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:22px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);font:500 14px/1 -apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;overflow-x:auto}
 .nb-bar a{color:var(--ink);text-decoration:none;padding:19px 0 16px;border-bottom:3px solid transparent}.nb-bar .nom{font-weight:800}.nb-bar a:hover,.nb-bar a.on{border-color:var(--accent)}
 .nb-bar .avis{color:#666;font-weight:400}.nb-bar button{margin-left:auto;font:inherit;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.nb-bar button:hover{background:var(--ink);color:#fff}
@@ -12,7 +12,7 @@ body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 -apple-system,"Sego
 .num{position:fixed;right:14px;bottom:12px;z-index:9;background:#fff;color:#111;border:1px solid var(--line);padding:4px 10px;font-size:13px}
 .note{position:fixed;left:14px;bottom:12px;z-index:9;background:#fff;color:#111;border:1px solid var(--line);padding:4px 10px;font-size:13px;max-width:calc(100% - 110px)}
 @media(max-width:700px) and (orientation:portrait){.slides{scroll-snap-type:none}.slides section{height:auto;margin-bottom:10px}.slides img{height:auto}}
-</style></head>
+</style><link rel="stylesheet" href="/menu.css"><script src="/menu.js"></script></head>
 <body><nav class="nb-bar" aria-label="Navigation"><a class="nom" href="/">Bader B.</a><a href="./">Présentation</a><a href="pipeline.html" class=on aria-current=page>Pipeline et tests dbt</a><a href="https://github.com/bader28-lab/student-demographics-dbt-pipeline">GitHub</a><button type="button">Plein écran</button></nav>
 <div class="slides" tabindex="-1"><section><img src="img/dbt-1.webp" alt="Schéma du pipeline dbt, des sources à la table finale"></section><section><img src="img/dbt-2.webp" alt="Résultats des tests dbt, tous réussis"></section></div><p class="num" style="margin:0" aria-live="polite">1 / 2</p><script>
 const s=document.querySelector('.slides'),p=[...s.children],n=document.querySelector('.num'),b=document.querySelector('.nb-bar button');let i=0;

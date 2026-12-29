@@ -16,7 +16,7 @@ REPOS = ROOT.parents[2]
 GH = 'https://github.com/bader28-lab'
 CSS = """
 :root{--accent:#ff3300;--ink:#111;--line:#e4e4e4;--bar:52px;--side:300px}*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 16px)}
-body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 -apple-system,"Segoe UI",Roboto,sans-serif}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.6 Nunito,system-ui,sans-serif}h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:800;letter-spacing:-.025em}
 .nb-bar{position:fixed;inset:0 0 auto 0;height:var(--bar);z-index:50;display:flex;align-items:center;gap:22px;padding:0 24px;background:#fff;border-bottom:1px solid var(--line);font:500 14px/1 -apple-system,"Segoe UI",Roboto,sans-serif;white-space:nowrap;overflow-x:auto}
 .nb-bar a{color:var(--ink);text-decoration:none;padding:19px 0 16px;border-bottom:3px solid transparent}.nb-bar .nom{font-weight:800}.nb-bar a:hover,.nb-bar a.on{border-color:var(--accent)}
 .nb-bar .avis{color:#666;font-weight:400}.nb-bar button{margin-left:auto;font:inherit;padding:8px 14px;border:1px solid var(--ink);background:#fff;color:var(--ink);cursor:pointer}.nb-bar button:hover{background:var(--ink);color:#fff}
@@ -58,7 +58,7 @@ const f=document.querySelector('.cadre'),b=document.querySelector('.nb-bar butto
 """
 JS_VIZ = JS_DECK + """
 /* Tableau de bord de 1900 px de large : réduit pour tenir dans la fenêtre, jamais sous 45 % */
-const v=()=>{const z=document.fullscreenElement?1:Math.max(.45,Math.min(1,innerWidth/1920));f.style.width=innerWidth/z+'px';f.style.height=(innerHeight-52)/z+'px';f.style.transform=`scale(${z})`;f.style.transformOrigin='0 0'};v();addEventListener('resize',v);document.addEventListener('fullscreenchange',v);
+const v=()=>{const z=document.fullscreenElement?1:Math.max(.45,Math.min(1,innerWidth/1920));f.style.width=innerWidth/z+'px';f.style.height=(innerHeight-60)/z+'px';f.style.transform=`scale(${z})`;f.style.transformOrigin='0 0'};v();addEventListener('resize',v);document.addEventListener('fullscreenchange',v);
 """
 JS_PAGES = """
 const t=[...document.querySelectorAll('.pages button')];t.forEach((x,k)=>x.onclick=()=>{p[k].scrollIntoView({behavior:'smooth'});x.blur()});
@@ -75,7 +75,7 @@ def page(titre, projet, repo, onglets, actif, corps, css, js, bouton, lang='fr',
     canon = f'https://bader.page/{repo}/' + ('' if actif == './' else actif)
     return f'''<!DOCTYPE html>
 <html lang="{lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{titre} | {projet}</title><meta name="description" content="{html.escape(description)}"><link rel="canonical" href="{canon}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>{CSS}{css}</style></head>
+<title>{titre} | {projet}</title><meta name="description" content="{html.escape(description)}"><link rel="canonical" href="{canon}"><link rel="icon" href="/favicon.svg" type="image/svg+xml"><style>{CSS}{css}</style><link rel="stylesheet" href="/menu.css"><script src="/menu.js"></script></head>
 <body><nav class="nb-bar" aria-label="Navigation"><a class="nom" href="/">Bader B.</a>{liens}<a href="{GH}/{repo}">GitHub</a>{avis}<button type="button">{bouton}</button></nav>
 {corps}<script>{js}</script></body></html>
 '''

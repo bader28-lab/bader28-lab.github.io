@@ -1,0 +1,21 @@
+/* Navigation bar of every project page: same fonts, sizes, margins and theme as the header of the home page */
+@font-face { font-family: Archivo; src: url(/fonts/archivo.woff2) format('woff2'); font-weight: 800; font-display: swap; }
+@font-face { font-family: Nunito; src: url(/fonts/nunito.woff2) format('woff2'); font-weight: 400 700; font-display: swap; }
+:root { --bar: 60px; --m-bg: #fff; --m-ink: #0b0b0b; --m-grey: #555; --m-line: #dcdcdc; --m-red: #ff3300; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme=light]) { --m-bg: #111113; --m-ink: #f3f3f1; --m-grey: #a9a9ad; --m-line: #303034; } }
+:root[data-theme=dark] { --m-bg: #111113; --m-ink: #f3f3f1; --m-grey: #a9a9ad; --m-line: #303034; }
+.nb-bar { box-sizing: border-box; height: var(--bar); gap: 28px; padding: 0 clamp(20px, 5vw, 72px); background: var(--m-bg); color: var(--m-ink); border-bottom: 1px solid var(--m-line); font: 400 17px/1.6 Nunito, system-ui, sans-serif; scrollbar-width: none; }
+.nb-bar::-webkit-scrollbar { display: none; }
+.nb-bar a { flex: none; color: var(--m-ink) !important; padding: 16px 0 13px; border-bottom: 3px solid transparent; order: 1; }
+.nb-bar a:hover, .nb-bar a.on { border-color: var(--m-red); }
+.nb-bar a.nom { font-family: Archivo, sans-serif; font-weight: 800; order: 0; margin-right: auto; border-color: transparent; }
+.nb-bar:has(.avis) a.nom { margin-right: 0; }
+.nb-bar .avis { flex: none; margin-right: auto; color: var(--m-grey); font-size: 15px; }
+.nb-bar button { flex: none; order: 2; margin: 0; height: 40px; padding: 0 14px; font: inherit; line-height: 1; background: none; color: var(--m-ink); border: 1px solid var(--m-line); }
+.nb-bar button:hover { background: none; color: var(--m-ink); border-color: var(--m-red); }
+.nb-bar :focus-visible { outline: 3px solid var(--m-red); outline-offset: -3px; }
+.pages { padding: 0 clamp(10px, calc(5vw - 10px), 62px); background: var(--m-bg); border-bottom: 1px solid var(--m-line); }
+.pages button { font: 400 15px/1 Nunito, system-ui, sans-serif; color: var(--m-grey); }
+.pages button:hover, .pages button.on { color: var(--m-ink); }
+@media (max-width: 1240px) { .nb-bar .avis { order: 3; margin: 0; } .nb-bar:has(.avis) a.nom { margin-right: auto; } }
+@media (max-width: 860px) { .nb-bar { gap: 20px; } }
