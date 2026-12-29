@@ -12,4 +12,7 @@ body{overflow:hidden}.cadre{position:fixed;inset:var(--bar) 0 0 0;width:100%;hei
 <body><nav class="nb-bar" aria-label="Navigation"><a class="nom" href="/">Bader B.</a><a href="./">Présentation</a><a href="dashboard.html" class=on aria-current=page>Tableau de bord en direct</a><a href="https://public.tableau.com/app/profile/bader.b./viz/P10_DWFA_FR/Home">Tableau Public</a><a href="https://github.com/bader28-lab/drinking-water-access-tableau-dashboard">GitHub</a><button type="button">Plein écran</button></nav>
 <iframe class="cadre" src="https://public.tableau.com/views/P10_DWFA_FR/Home?:embed=y&amp;:showVizHome=no&amp;:toolbar=bottom" title="Tableau de bord Tableau" allowfullscreen></iframe><script>
 const f=document.querySelector('.cadre'),b=document.querySelector('.nb-bar button');f.onload=()=>f.focus();b.hidden=!document.fullscreenEnabled;b.onclick=()=>{f.requestFullscreen();f.focus()};
+
+/* Tableau de bord de 1900 px de large : réduit pour tenir dans la fenêtre, jamais sous 45 % */
+const v=()=>{const z=document.fullscreenElement?1:Math.max(.45,Math.min(1,innerWidth/1920));f.style.width=innerWidth/z+'px';f.style.height=(innerHeight-52)/z+'px';f.style.transform=`scale(${z})`;f.style.transformOrigin='0 0'};v();addEventListener('resize',v);document.addEventListener('fullscreenchange',v);
 </script></body></html>

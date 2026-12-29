@@ -56,6 +56,10 @@ JS_SLIDES = '\n'.join(x for x in JS_SLIDES.split('\n') if 'observe.call' not in 
 JS_DECK = """
 const f=document.querySelector('.cadre'),b=document.querySelector('.nb-bar button');f.onload=()=>f.focus();b.hidden=!document.fullscreenEnabled;b.onclick=()=>{f.requestFullscreen();f.focus()};
 """
+JS_VIZ = JS_DECK + """
+/* Tableau de bord de 1900 px de large : réduit pour tenir dans la fenêtre, jamais sous 45 % */
+const v=()=>{const z=document.fullscreenElement?1:Math.max(.45,Math.min(1,innerWidth/1920));f.style.width=innerWidth/z+'px';f.style.height=(innerHeight-52)/z+'px';f.style.transform=`scale(${z})`;f.style.transformOrigin='0 0'};v();addEventListener('resize',v);document.addEventListener('fullscreenchange',v);
+"""
 JS_PAGES = """
 const t=[...document.querySelectorAll('.pages button')];t.forEach((x,k)=>x.onclick=()=>{p[k].scrollIntoView({behavior:'smooth'});x.blur()});
 const v=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting)t.forEach((x,k)=>x.classList.toggle('on',p[k]===e.target))}),{root:s,threshold:.55});p.forEach(x=>v.observe(x));
@@ -157,7 +161,7 @@ if __name__ == '__main__':
     o = [('Présentation', './'), ('Tableau de bord en direct', 'dashboard.html'), ('Tableau Public', 'https://public.tableau.com/app/profile/bader.b./viz/P10_DWFA_FR/Home')]
     ecrire(r, 'Accès à l’eau potable', o, [
         ('index.html', 'Présentation', deck('slides.html', 'Présentation', '#fff'), PLEIN, JS_DECK, 'fr', 'Présentation du projet : où une ONG doit-elle investir pour l’eau potable ?'),
-        ('dashboard.html', 'Tableau de bord en direct', deck(viz, 'Tableau de bord Tableau', '#fff'), PLEIN, JS_DECK, 'fr', 'Le tableau de bord Tableau, interactif.')])
+        ('dashboard.html', 'Tableau de bord en direct', deck(viz, 'Tableau de bord Tableau', '#fff'), PLEIN, JS_VIZ, 'fr', 'Le tableau de bord Tableau, interactif.')])
     # Le caviste a son propre site GitHub Pages : la page est écrite dans son dépôt
     r, depot = 'wine-shop-stock-sales-analysis', REPOS / 'P6/repo_github'
     corps, css = deck('web/slides.html', 'Présentation', '#003d33')
