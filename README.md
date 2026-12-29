@@ -12,7 +12,8 @@ python -m http.server 8000    # preview at http://localhost:8000
 | Path | Content |
 |---|---|
 | `build.py` | Texts, styles and page generator |
-| `index.html`, `en/index.html` | Generated pages |
+| `projects.py` | Generator of the project pages (slides, reports, SQL queries), needs `mistune` and `pygments` |
+| `index.html`, `en/index.html`, project folders | Generated pages |
 | `img/`, `fonts/` | Project screenshots and web fonts (Archivo and Nunito, SIL Open Font License) |
 | `CNAME` | Custom domain |
 

@@ -12,6 +12,7 @@ MAIL = 'contact@bader.page'
 P11 = 'poultry-export-market-segmentation'
 
 PRES, NB, CODE = ('Présentation', 'Presentation'), ('Notebook', 'Notebook'), ('Code et méthode', 'Code and method')
+SQL = ('Requêtes SQL', 'SQL queries')
 
 
 def web(repo, *pages):
@@ -28,14 +29,14 @@ PROJETS = [
      ('Export market study', 'Which country should an organic chicken company export to?',
       '<b>164 countries narrowed to 5</b> with two clustering methods. The first choice, the Emirates, holds across 15 threshold settings.',
       'Scatter plot of countries by poultry imports and GDP per capita')),
-    ('powerbi', 'project-portfolio-powerbi-dashboard', 'Power BI · DAX · Power Query', [(('Pages du rapport', 'Report pages'), f'{GH}/project-portfolio-powerbi-dashboard#report-pages')],
+    ('powerbi', 'project-portfolio-powerbi-dashboard', 'Power BI · DAX · Power Query', web('project-portfolio-powerbi-dashboard', (('Rapport Power BI', 'Power BI report'), '')),
      ('Pilotage de portefeuille projets', 'Quels projets dérapent, et qui doit le savoir ?',
       '<b>Un dépassement de 5,9 M€</b> localisé sur le marketing et la fabrication, sur 104 projets. Chaque direction ne voit que son périmètre.',
       'Tableau de bord Power BI du portefeuille de projets'),
      ('Project portfolio dashboard', 'Which projects are drifting, and who needs to know?',
       '<b>A €5.9M overrun</b> traced to marketing and manufacturing, across 104 projects. Each director sees only their own scope.',
       'Power BI dashboard of the project portfolio')),
-    ('dbt', 'student-demographics-dbt-pipeline', 'dbt · SQL · Snowflake · DuckDB', [],
+    ('dbt', 'student-demographics-dbt-pipeline', 'dbt · SQL · Snowflake · DuckDB', web('student-demographics-dbt-pipeline', (PRES, ''), (('Pipeline et tests', 'Pipeline and tests'), 'pipeline.html')),
      ('Pipeline de données testé', 'Comment évolue le profil des étudiants en data ?',
       '<b>Une erreur évitée avant livraison</b> : une déduplication trop large sous-comptait jusqu’à 25 % des inscriptions.',
       'Schéma du pipeline dbt, des sources à la table finale'),
@@ -49,21 +50,21 @@ PROJETS = [
      ('Music streaming trends', 'What makes a track popular?',
       '<b>Genre explains 27% of popularity</b>, no audio feature more than 2%. A study of 114,000 tracks, with a 90 day forecast.',
       'Chart comparing genre and audio features as drivers of popularity')),
-    ('eau', 'drinking-water-access-tableau-dashboard', 'Tableau · LOD · Python', [(('Tableau de bord', 'Dashboard'), 'https://public.tableau.com/app/profile/bader.b./viz/P10_DWFA_FR/Home')],
+    ('eau', 'drinking-water-access-tableau-dashboard', 'Tableau · LOD · Python', web('drinking-water-access-tableau-dashboard', (PRES, ''), (('Tableau de bord', 'Live dashboard'), 'dashboard.html')),
      ('Accès à l’eau potable', 'Dans quel pays une ONG doit-elle agir ?',
       '<b>L’Éthiopie ou la Tanzanie</b>, selon le risque politique accepté : un curseur fait changer la recommandation. Chiffres recalculés en Python.',
       'Tableau de bord Tableau de l’accès à l’eau potable dans le monde'),
      ('Drinking water access', 'Where should an NGO invest?',
       '<b>Ethiopia or Tanzania</b>, depending on the political risk accepted: a slider changes the recommendation. Figures recomputed in Python.',
       'Tableau dashboard of drinking water access in the world')),
-    ('immobilier', 'french-real-estate-sql-database', 'SQL · SQLite · Python', [],
+    ('immobilier', 'french-real-estate-sql-database', 'SQL · SQLite · Python', web('french-real-estate-sql-database', (PRES, ''), (SQL, 'sql.html')),
      ('Ventes immobilières en France', 'Jusqu’où peut-on se fier à un prix moyen ?',
       '<b>Un défaut de stockage faussait les prix moyens</b> : repéré et corrigé, dans une base de 34 169 ventes issues des données publiques.',
       'Schéma de la base de données des ventes immobilières'),
      ('French property sales', 'How far can an average price be trusted?',
       '<b>A storage flaw was biasing average prices</b>: found and fixed, in a database of 34,169 sales built from public records.',
       'Schema of the property sales database')),
-    ('caviste', 'wine-shop-stock-sales-analysis', 'Python · pandas · Plotly', web('wine-shop-stock-sales-analysis', (NB, 'web/notebook.html')),
+    ('caviste', 'wine-shop-stock-sales-analysis', 'Python · pandas · Plotly', web('wine-shop-stock-sales-analysis', (PRES, ''), (NB, 'web/notebook.html')),
      ('Stock et ventes d’un caviste', 'Où dort l’argent d’une boutique en ligne ?',
       '<b>Le champagne pèse 41 % du stock</b> pour 9 % du chiffre d’affaires. Et 48 produits sont en vente alors qu’il n’y en a plus.',
       'Graphique comparant la part de chaque catégorie dans le stock et dans le chiffre d’affaires'),
@@ -77,7 +78,7 @@ PROJETS = [
      ('Global undernutrition', 'Do we produce enough food for everyone?',
       '<b>Yes, for 110.9% of the population</b>. Yet 535.7 million people were undernourished in 2017: the problem is access, not production.',
       'World map of the share of undernourished people')),
-    ('assurance', 'home-insurance-sql-analysis', 'SQL · SQLite · Excel', [],
+    ('assurance', 'home-insurance-sql-analysis', 'SQL · SQLite · Excel', web('home-insurance-sql-analysis', (PRES, ''), (SQL, 'sql.html'), (('Excel', 'Excel'), 'excel.html')),
      ('Portefeuille d’assurance habitation', 'Où sont les contrats, et que coûtent-ils ?',
       '<b>À Paris, la prime au m² vaut 2,1 fois la moyenne nationale</b>. Base de 30 335 contrats, complétée par un tableau de bord Excel.',
       'Tableau de bord Excel des ventes'),
@@ -278,7 +279,10 @@ def page(lang):
 (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
 urls = ['/', '/en/', f'/{P11}/', f'/{P11}/web/notebook-1.html', f'/{P11}/web/notebook-2.html', '/global-undernutrition-fao-analysis/',
         '/global-undernutrition-fao-analysis/notebook.html', '/music-streaming-trends-forecasting/',
-        '/music-streaming-trends-forecasting/web/notebook-1.html', '/music-streaming-trends-forecasting/web/notebook-2.html', '/wine-shop-stock-sales-analysis/web/notebook.html']
+        '/music-streaming-trends-forecasting/web/notebook-1.html', '/music-streaming-trends-forecasting/web/notebook-2.html', '/wine-shop-stock-sales-analysis/', '/wine-shop-stock-sales-analysis/web/notebook.html',
+        '/home-insurance-sql-analysis/', '/home-insurance-sql-analysis/sql.html', '/home-insurance-sql-analysis/excel.html',
+        '/french-real-estate-sql-database/', '/french-real-estate-sql-database/sql.html', '/project-portfolio-powerbi-dashboard/',
+        '/student-demographics-dbt-pipeline/', '/student-demographics-dbt-pipeline/pipeline.html', '/drinking-water-access-tableau-dashboard/', '/drinking-water-access-tableau-dashboard/dashboard.html']
 (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
 import re
 net = lambda s: re.sub('<[^>]+>', '', s)
