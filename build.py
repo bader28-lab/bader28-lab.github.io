@@ -157,6 +157,9 @@ footer{padding:22px var(--pad);display:flex;flex-wrap:wrap;gap:6px 28px;justify-
 @media(max-width:860px){.hero,.prj,.duo,.met ul{grid-template-columns:minmax(0,1fr)}.hero{min-height:0}.hero .txt{padding-bottom:0}.haut{gap:16px}.haut .sec{display:none}.esc{--max:200px}.esc span{font-size:.76rem;padding-right:2px}.esc li:not(:first-child) :is(b,span){padding-left:7px}}
 @media(prefers-reduced-motion:no-preference){.esc li::after{transform-origin:bottom;animation:m .7s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:calc(var(--i)*90ms)}@keyframes m{from{transform:scaleY(0)}}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media(max-width:600px){.hero{padding-bottom:40px}.esc{display:block}.esc li{display:grid;grid-template-columns:4rem minmax(0,1fr);align-items:baseline;margin-bottom:14px}
+.esc li:not(:first-child) :is(b,span),.esc span{padding:0}.esc span{font-size:1rem}
+.esc li::after{grid-column:1/-1;height:14px;width:calc(var(--n)/164*100%);margin-top:4px;transform-origin:left;animation-name:mx}@keyframes mx{from{transform:scaleX(0)}}}
 """
 e = html.escape
 
