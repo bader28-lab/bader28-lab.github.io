@@ -35,13 +35,13 @@ PROJETS = [
      ('Tested data pipeline', 'How is the profile of data students changing?',
       '<b>An error caught before delivery</b>: an overly broad deduplication undercounted enrollments by up to 25%.',
       'dbt lineage from the sources to the final table', None)),
-    ('musique', 'music-streaming-trends-forecasting', 'Python · SciPy · Prophet', None,
+    ('musique', 'music-streaming-trends-forecasting', 'Python · SciPy · Prophet', f'{PAGES}/music-streaming-trends-forecasting/',
      ('Tendances du streaming musical', 'Qu’est-ce qui rend un titre populaire ?',
       '<b>Le genre explique 27 % de la popularité</b>, aucun critère sonore plus de 2 %. Étude statistique sur 114 000 titres, avec une prévision sur 90 jours.',
-      'Graphique comparant le poids du genre et des critères sonores dans la popularité', None),
+      'Graphique comparant le poids du genre et des critères sonores dans la popularité', 'Voir la présentation'),
      ('Music streaming trends', 'What makes a track popular?',
       '<b>Genre explains 27% of popularity</b>, no audio feature more than 2%. A statistical study of 114,000 tracks, with a 90 day forecast.',
-      'Chart comparing genre and audio features as drivers of popularity', None)),
+      'Chart comparing genre and audio features as drivers of popularity', 'View the presentation')),
     ('eau', 'drinking-water-access-tableau-dashboard', 'Tableau · LOD · Python', 'https://public.tableau.com/app/profile/bader.b./viz/P10_DWFA_FR/Home',
      ('Accès à l’eau potable', 'Dans quel pays une ONG doit-elle agir ?',
       '<b>L’Éthiopie ou la Tanzanie</b>, selon le risque politique accepté : un curseur fait changer la recommandation. Chiffres recalculés en Python.',
@@ -217,7 +217,9 @@ def page(lang):
 (ROOT / 'en/index.html').write_text(page('en'), encoding='utf-8')
 (ROOT / 'favicon.svg').write_text('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#fff" d="M0 0h32v32H0z"/><path fill="#0b0b0b" d="M3 4h8v25H3zM12 12h8v17h-8z"/><path fill="#f30" d="M21 20h8v9h-8z"/></svg>')
 (ROOT / 'robots.txt').write_text(f'User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n')
-urls = ['/', '/en/', f'/{P11}/', f'/{P11}/web/notebook-1.html', f'/{P11}/web/notebook-2.html', '/global-undernutrition-fao-analysis/']
+urls = ['/', '/en/', f'/{P11}/', f'/{P11}/web/notebook-1.html', f'/{P11}/web/notebook-2.html', '/global-undernutrition-fao-analysis/',
+        '/global-undernutrition-fao-analysis/notebook.html', '/music-streaming-trends-forecasting/presentation/support_soutenance.html',
+        '/music-streaming-trends-forecasting/web/notebook-1.html', '/music-streaming-trends-forecasting/web/notebook-2.html', '/wine-shop-stock-sales-analysis/web/notebook.html']
 (ROOT / 'sitemap.xml').write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + ''.join(f'  <url><loc>{SITE}{u}</loc></url>\n' for u in urls) + '</urlset>\n')
 import re
 net = lambda s: re.sub('<[^>]+>', '', s)
